@@ -2,7 +2,7 @@
 
 Ứng dụng web (PWA) tự học tiếng Hoa chuẩn Đài Loan theo lộ trình TOCFL, viết riêng cho người Việt.
 Lộ trình đầy đủ (xem [ROADMAP.md](ROADMAP.md)): 140 tuần, ~490 giờ với 30 phút mỗi tối, bám giáo trình 當代中文課程; mỗi bài học 2–3 tuần.
-App chứa 44 buổi **mở đầu bài** (4 khối cố định: ôn thẻ → học mới → nghe & nhại → tự dùng, rồi kiểm tra), kế hoạch tuần cho từng bài, và hệ thống thẻ nhớ dùng chung cho từ trong app lẫn từ bạn tự thêm từ sách.
+App chứa 44 **tuần học**, mỗi tuần 7 ngày; mỗi ngày là một danh sách nhiệm vụ cụ thể (ôn X thẻ đến hạn, học N từ mới, nhại M câu đạt ≥70 điểm, kiểm tra 10 câu ≥80%, nghe hiểu, tự dùng...) với tiến độ và nút Làm cho từng việc. Xong hết nhiệm vụ mới mở ngày sau; xong 7 ngày mới mở tuần sau. Thẻ nhớ dùng chung cho từ trong app lẫn từ bạn tự thêm từ sách.
 Có phát âm mẫu (giọng hệ thống), chấm điểm phát âm bằng nhận dạng giọng nói, thẻ nhớ lặp lại ngắt quãng, chú âm ㄅㄆㄇㄈ, âm Hán Việt cho từng từ, điều kiện pass từng buổi.
 
 ## Chạy thử trên máy tính
@@ -43,6 +43,7 @@ app/
   pinyin.js             chuyển pinyin số → dấu thanh, → chú âm; thuật toán chấm điểm
   charmap.js            bảng ~21.000 chữ Hán → pinyin (sinh bằng pypinyin, chỉnh cách đọc Đài Loan)
   roadmap.js            lộ trình theo tuần: giai đoạn, bài, tuần, giờ, sách, buổi app tương ứng
+  tips.js               mẹo cho người Việt: đối chiếu phát âm, cặp âm dễ lẫn, quy luật Hán Việt, bạn giả, từ Đài Loan, cách học, mẹo của ngày
   data_p0.js            Giai đoạn 0: phát âm & bộ thủ (8 buổi)
   data_p1a.js/p1b.js    Giai đoạn 1: A1 (18 buổi)
   data_p2.js            Giai đoạn 2: A2 (12 buổi)
