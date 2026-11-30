@@ -44,7 +44,7 @@
     if (typeof registerCustom === 'function') registerCustom();
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Không lưu được tiến độ: ' + e.message); } }
-  function sess(id) { if (!S.sessions[id]) S.sessions[id] = { speak: {}, manual: {}, quiz: 0, tone: 0, seen: false, selfUse: false, passed: false }; return S.sessions[id]; }
+  function sess(id) { if (!S.sessions[id]) S.sessions[id] = { speak: {}, manual: {}, passed: false, days: {} }; var st = S.sessions[id]; st.speak = st.speak || {}; st.manual = st.manual || {}; st.days = st.days || {}; return st; }
   function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function logActivity() { var t = today(); if (!S.log[t]) { S.log[t] = 1; save(); updateStreak(); } }
   function streak() {
@@ -189,39 +189,50 @@
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function pick(a, n) { return shuffle(a).slice(0, n); }
 
-  /* ---------- Điều kiện pass buổi ---------- */
-  function speakItems(s) {
+  /* ---------- Tuần học = 7 ngày, mỗi ngày một danh sách nhiệm vụ ---------- */
+  function dayState(s, d) { var st = sess(s.id); st.days = st.days || {}; if (!st.days[d]) st.days[d] = { speak: {}, manual: {}, quiz: 0, listen: 0, tone: 0, rad: 0, self: false, seen: false, shadow: 0, listenAll: 0, review: false, weak: false }; return st.days[d]; }
+  function itemsOf(s, kind) {
     var items = [];
-    (s.dialog || []).forEach(function (d, i) { items.push({ key: 'd' + i, hanzi: d[1], pinyin: d[2], vi: d[3], who: d[0] }); });
-    (s.sentences || []).forEach(function (x, i) { items.push({ key: 's' + i, hanzi: x[0], pinyin: x[1], vi: x[2], note: x[3] }); });
-    (s.vocab || []).forEach(function (x, i) { items.push({ key: 'v' + i, hanzi: x[0], pinyin: x[1], vi: x[2], hv: x[3], note: x[4] }); });
-    (s.reading ? s.reading.text : []).forEach(function (x, i) { items.push({ key: 'r' + i, hanzi: x[0], pinyin: x[1], vi: x[2] }); });
+    var vocab = (s.vocab || []).map(function (x, i) { return { key: 'v' + i, hanzi: x[0], pinyin: x[1], vi: x[2], hv: x[3], note: x[4] }; });
+    var half = Math.ceil(vocab.length / 2);
+    if (kind === 'dlg' || kind === 'all') (s.dialog || []).forEach(function (d, i) { items.push({ key: 'd' + i, hanzi: d[1], pinyin: d[2], vi: d[3], who: d[0] }); });
+    if (kind === 'sent' || kind === 'all') (s.sentences || []).forEach(function (x, i) { items.push({ key: 's' + i, hanzi: x[0], pinyin: x[1], vi: x[2], note: x[3] }); });
+    if (kind === 'read' || kind === 'all') (s.reading ? s.reading.text : []).forEach(function (x, i) { items.push({ key: 'r' + i, hanzi: x[0], pinyin: x[1], vi: x[2] }); });
+    if (kind === 'vocA') items = vocab.slice(0, half);
+    if (kind === 'vocB') items = vocab.slice(half);
+    if (kind === 'voc' || kind === 'all') items = items.concat(vocab);
     return items;
   }
-  function speakProgress(s) {
-    var st = sess(s.id), items = speakItems(s), need = Math.ceil(items.length * 0.7), ok = 0;
-    items.forEach(function (it) { if ((st.speak[it.key] || 0) >= S.settings.speakPass || st.manual[it.key]) ok++; });
-    return { ok: ok, need: need, total: items.length, done: ok >= need };
+  function cardsPart(s, part) { var cards = cardsOf(s).filter(function (c) { return c.type === 'v'; }); var half = Math.ceil(cards.length / 2); var rads = cardsOf(s).filter(function (c) { return c.type === 'r'; }); return part === 'A' ? cards.slice(0, half).concat(rads.slice(0, Math.ceil(rads.length / 2))) : cards.slice(half).concat(rads.slice(Math.ceil(rads.length / 2))); }
+  function speakCount(ds, items, min) { return items.filter(function (it) { return (ds.speak[it.key] || 0) >= min || ds.manual[it.key]; }).length; }
+  var DAY_NAMES = ['', 'Ngày 1', 'Ngày 2', 'Ngày 3', 'Ngày 4', 'Ngày 5', 'Thứ 7', 'Chủ nhật'];
+  function daySpec(s, d) {
+    var ds = dayState(s, d), due = dueCards().length, sp = S.settings.speakPass, qp = S.settings.quizPass, T = [];
+    function review() { T.push({ id: 'review', label: due ? 'Ôn ' + due + ' thẻ đến hạn' : 'Ôn thẻ đến hạn (hôm nay không có thẻ nào)', prog: ds.review || !due ? 1 : 0, target: 1, block: 'cards', arg: { mode: 'due' } }); }
+    function learn(part) { var cs = cardsPart(s, part); var done = cs.filter(function (c) { return S.srs[c.id] && S.srs[c.id].reps > 0; }).length; if (cs.length) T.push({ id: 'learn' + part, label: 'Học ' + cs.length + ' từ mới bằng thẻ (phần ' + (part === 'A' ? '1' : '2') + ')', prog: done, target: cs.length, block: 'cards', arg: { mode: 'new', part: part } }); }
+    function speak(kind, label, ratio, min, fixed) { var items = itemsOf(s, kind); if (!items.length) return false; var target = fixed || Math.max(1, Math.ceil(items.length * ratio)); T.push({ id: 'speak' + kind, label: label.replace('{n}', items.length).replace('{t}', target).replace('{p}', min), prog: Math.min(target, speakCount(ds, items, min)), target: target, block: 'speak', arg: { kind: kind, min: min, target: target } }); return true; }
+    function quiz(mode, n, label, field, min) { T.push({ id: 'quiz' + mode, label: label + ' (cao nhất: ' + (ds[field] || 0) + '%)', prog: (ds[field] || 0) >= min ? 1 : 0, target: 1, block: 'quiz', arg: { mode: mode, n: n, field: field, min: min } }); }
+    var title, mins;
+    if (d === 1) { title = 'Từ mới phần 1 và mẫu câu'; mins = 30; review(); T.push({ id: 'seen', label: 'Đọc lý thuyết, nghe hết từ vựng phần 1 và mẫu câu', prog: ds.seen ? 1 : 0, target: 1, block: 'learn', arg: { part: 'A' } }); learn('A'); speak('sent', 'Nghe & nhại {n} mẫu câu, chấm điểm ≥{p} cho ít nhất {t} câu', 0.6, sp); T.push({ id: 'self', label: 'Nói 1 câu của riêng bạn với từ vừa học (ghi âm hoặc nhận dạng)', prog: ds.self ? 1 : 0, target: 1, block: 'self', arg: { short: true } }); }
+    else if (d === 2) { title = 'Từ mới phần 2 và hội thoại'; mins = 30; review(); T.push({ id: 'seen', label: 'Nghe hết từ vựng phần 2' + (s.dialog ? ' và hội thoại' : s.reading ? ' và bài đọc' : ''), prog: ds.seen ? 1 : 0, target: 1, block: 'learn', arg: { part: 'B' } }); learn('B');
+      if (!speak('dlg', 'Nghe & nhại {n} câu hội thoại, ≥{p} điểm cho ít nhất {t} câu', 0.6, sp)) if (!speak('read', 'Nghe & nhại {n} câu bài đọc, ≥{p} điểm cho ít nhất {t} câu', 0.6, sp)) speak('voc', 'Đọc {n} từ vựng, chấm ≥{p} cho ít nhất {t} từ', 0.6, sp);
+      if (s.dialog) T.push({ id: 'shadow', label: 'Nhại cả hội thoại 1 lượt (máy đọc, bạn nhại trong chỗ nghỉ)', prog: Math.min(1, ds.shadow), target: 1, block: 'speak', arg: { kind: 'dlg', min: sp, target: 0 } }); }
+    else if (d === 3) { title = 'Ngữ pháp và nói'; mins = 25; review(); quiz('vocab', 10, 'Kiểm tra 10 câu từ vựng, đạt ≥ ' + qp + '%', 'quiz', qp); speak('all', 'Chấm điểm ≥{p} cho {t} câu bất kỳ trong bài', 0, 80, 3); if (s.toneDrill) T.push({ id: 'tone', label: 'Nghe đoán thanh điệu 10 lần, đúng ≥ 70% (cao nhất: ' + (ds.tone || 0) + '%)', prog: (ds.tone || 0) >= 70 ? 1 : 0, target: 1, block: 'tone', arg: {} }); }
+    else if (d === 4) { title = 'Nghe hiểu và đọc'; mins = 25; review(); quiz('listen', 10, 'Nghe hiểu 10 câu (nghe rồi chọn nghĩa), đạt ≥ ' + qp + '%', 'listen', qp);
+      if (!speak('read', 'Đọc to {n} câu bài đọc, ≥{p} điểm cho ít nhất {t} câu', 0.6, sp)) speak('voc', 'Đọc lại {n} từ vựng, ≥{p} điểm cho ít nhất {t} từ', 0.6, sp);
+      if (s.radicals) quiz('rad', 10, 'Kiểm tra 10 bộ thủ, đạt ≥ ' + qp + '%', 'rad', qp); }
+    else if (d === 5) { title = 'Tổng kết tuần'; mins = 30; review(); quiz('final', 15, 'Kiểm tra tổng hợp 15 câu, đạt ≥ ' + qp + '%', 'quiz', qp); speak('sent', 'Đọc lại {n} mẫu câu, ≥{p} điểm cho ít nhất {t} câu', 0.8, sp); T.push({ id: 'self', label: 'Tự dùng: ghi âm 1 phút theo đề bài tuần này', prog: ds.self ? 1 : 0, target: 1, block: 'self', arg: { short: false } }); }
+    else if (d === 6) { title = 'Thứ 7 · Ôn cả tuần'; mins = 20; review(); T.push({ id: 'weak', label: 'Ôn lại toàn bộ ' + cardsOf(s).length + ' thẻ của tuần + 15 thẻ hay quên nhất', prog: ds.weak ? 1 : 0, target: 1, block: 'cards', arg: { mode: 'weak' } }); speak('all', 'Đọc to lại, chấm ≥{p} cho {t} câu bất kỳ', 0, sp, 5); T.push({ id: 'listenAll', label: 'Nghe cả hội thoại / bài đọc 1 lượt không nhìn chữ', prog: Math.min(1, ds.listenAll), target: 1, block: 'listenAll', arg: {} }); }
+    else { title = 'Chủ nhật · Nhẹ nhàng'; mins = 5; review(); T.push({ id: 'listenAll', label: 'Nghe cả bài 2 lượt cho quen tai (không cần nhìn chữ)', prog: Math.min(2, ds.listenAll), target: 2, block: 'listenAll', arg: {} }); }
+    T.forEach(function (t) { t.done = t.prog >= t.target; });
+    return { d: d, title: title, mins: mins, tasks: T, done: T.every(function (t) { return t.done; }) };
   }
-  function cardsProgress(s) { var cards = cardsOf(s), done = cards.filter(function (c) { return S.srs[c.id] && S.srs[c.id].reps > 0; }).length; return { done: done, total: cards.length, ok: cards.length === 0 || done >= cards.length }; }
-  function criteria(s) {
-    var st = sess(s.id), sp = speakProgress(s), cp = cardsProgress(s);
-    var list = [
-      { k: 'seen', label: 'Học mới: đã đọc lý thuyết, nghe hết từ vựng và mẫu câu', ok: !!st.seen, hint: 'Bấm "Tôi đã học xong phần này" ở bước Học mới.' },
-      { k: 'cards', label: 'Thẻ nhớ: đã ôn hết thẻ mới của buổi (' + cp.done + '/' + cp.total + ')', ok: cp.ok, hint: 'Vào bước Thẻ nhớ, chấm từng thẻ ít nhất một lần.' },
-      { k: 'speak', label: 'Nghe & nhại: ≥ 70% câu/từ đạt từ ' + S.settings.speakPass + ' điểm (' + sp.ok + '/' + sp.need + ')', ok: sp.done, hint: 'Bước Nghe & nhại: nghe mẫu, bấm mic, đọc theo. Mỗi câu lấy điểm cao nhất.' },
-      { k: 'quiz', label: 'Kiểm tra: đạt ≥ ' + S.settings.quizPass + '% (cao nhất: ' + (st.quiz || 0) + '%)', ok: (st.quiz || 0) >= S.settings.quizPass, hint: 'Làm bài kiểm tra 10 câu ở bước Kiểm tra. Làm lại bao nhiêu lần cũng được.' },
-      { k: 'self', label: 'Tự dùng: đã ghi âm hoặc nói 1–3 câu của riêng bạn', ok: !!st.selfUse, hint: 'Bước Tự dùng: bấm ghi âm, nói, rồi đánh dấu đã làm.' }
-    ];
-    if (s.toneDrill) list.splice(3, 0, { k: 'tone', label: 'Nghe thanh điệu: đoán đúng ≥ 70% (cao nhất: ' + (st.tone || 0) + '%)', ok: (st.tone || 0) >= 70, hint: 'Bước Kiểm tra có bài nghe đoán thanh điệu.' });
-    return list;
-  }
-  function isPassed(s) { return !!sess(s.id).passed; }
-  function recheckPass(s) {
-    var st = sess(s.id);
-    if (!st.passed && criteria(s).every(function (c) { return c.ok; })) { st.passed = true; st.passedAt = Date.now(); save(); toast('🎉 Bạn đã hoàn thành buổi "' + s.title + '"! Buổi tiếp theo đã mở.', 4000); }
-  }
+  function dayDone(s, d) { return daySpec(s, d).done; }
+  function currentDay(s) { for (var d = 1; d <= 7; d++) if (!dayDone(s, d)) return d; return 7; }
+  function isPassed(s) { var st = sess(s.id); if (st.passed) return true; for (var d = 1; d <= 7; d++) if (!dayDone(s, d)) return false; st.passed = true; st.passedAt = Date.now(); save(); return true; }
+  function recheckPass(s) { var st = sess(s.id); if (!st.passed && isPassed(s)) toast('🎉 Bạn đã hoàn thành tuần "' + s.title + '"! Tuần tiếp theo đã mở.', 4000); }
   function isUnlocked(s) { if (!S.settings.strict) return true; if (s.index === 0) return true; return isPassed(SESSIONS[s.index - 1]); }
+  function isDayUnlocked(s, d) { if (!S.settings.strict) return true; if (d === 1) return true; return dayDone(s, d - 1); }
   function nextSession() { for (var i = 0; i < SESSIONS.length; i++) if (!isPassed(SESSIONS[i])) return SESSIONS[i]; return SESSIONS[SESSIONS.length - 1]; }
 
   /* ---------- Điều hướng ---------- */
@@ -254,16 +265,19 @@
     var nxt = nextSession(), due = dueCards().length, passed = SESSIONS.filter(isPassed).length, ret = retention();
     var totalWeeks = PLAN.phases.reduce(function (a, p) { return a + p.weeks; }, 0), totalHours = PLAN.phases.reduce(function (a, p) { return a + p.hours; }, 0);
     var html = '';
-    html += '<div class="card"><div class="row"><div class="grow"><b>Hôm nay</b><div class="muted">' + (due ? due + ' thẻ đến hạn ôn' : 'Không có thẻ đến hạn') + ' · Đã xong ' + passed + '/' + SESSIONS.length + ' buổi trong app' + (ret !== null ? ' · Nhớ ' + ret + '%' : '') + '</div></div></div>';
+    html += '<div class="card"><div class="row"><div class="grow"><b>Hôm nay</b><div class="muted">' + (due ? due + ' thẻ đến hạn ôn' : 'Không có thẻ đến hạn') + ' · Đã xong ' + passed + '/' + SESSIONS.length + ' tuần trong app' + (ret !== null ? ' · Nhớ ' + ret + '%' : '') + '</div></div></div>';
     html += '<div class="progress"><div style="width:' + Math.round(100 * passed / SESSIONS.length) + '%"></div></div>';
     if (due) html += '<button class="btn block" data-go="review">🃏 Ôn ' + due + ' thẻ đến hạn trước (5–7 phút)</button>';
-    html += '<button class="btn primary block" data-open="' + nxt.id + '">▶ ' + (isPassed(nxt) ? 'Ôn lại' : 'Tiếp tục') + ': ' + esc(nxt.phase.short + ' · Buổi ' + nxt.no + ' · ' + nxt.title) + '</button></div>';
+    var cd = currentDay(nxt), spec = daySpec(nxt, cd);
+    html += '<div style="margin-top:8px"><b>Hôm nay · Tuần ' + nxt.no + ' · ' + DAY_NAMES[cd] + ': ' + esc(spec.title) + '</b> <span class="muted">(~' + spec.mins + ' phút)</span></div>';
+    spec.tasks.forEach(function (t) { html += '<div class="check" style="padding:4px 0"><div class="mark" style="font-size:18px">' + (t.done ? '✅' : '⬜') + '</div><div class="grow" style="font-size:15px">' + esc(t.label) + (t.target > 1 ? ' <span class="badge">' + t.prog + '/' + t.target + '</span>' : '') + '</div></div>'; });
+    html += '<button class="btn primary block" data-open="' + nxt.id + '">▶ ' + (isPassed(nxt) ? 'Ôn lại' : 'Bắt đầu') + ' ' + DAY_NAMES[cd] + ' · ' + esc(nxt.phase.short + ' · Tuần ' + nxt.no) + '</button></div>';
     /* Tổng quan lộ trình thật */
     html += '<details class="card" open><summary>Lộ trình đầy đủ: ' + totalWeeks + ' tuần · ~' + totalHours + ' giờ (30 phút/tối)</summary>' +
-      '<p class="muted">Một bài của giáo trình học trong 2–3 tuần. Buổi trong app là <b>buổi mở đầu</b> của bài; các ngày còn lại học theo kế hoạch tuần bên dưới và sách 當代中文課程 (hoặc HelloChinese). Số giờ tính cho người đang sống ở Đài Loan; học ở Việt Nam cần gấp rưỡi đến gấp đôi.</p>' +
+      '<p class="muted">Một bài của giáo trình học trong 2–3 tuần. Mỗi tuần trong app có 7 ngày với nhiệm vụ cụ thể (ôn thẻ, học từ mới, nhại, kiểm tra). Bài có sách 當代中文課程 thì học thêm hội thoại 2 và bài tập vào ngày 3–4. Số giờ tính cho người đang sống ở Đài Loan; học ở Việt Nam cần gấp rưỡi đến gấp đôi.</p>' +
       '<table class="pt"><tr><th>Giai đoạn</th><th>Tuần · giờ</th><th>Mục tiêu</th><th>Trong app</th></tr>';
     PLAN.phases.forEach(function (p) { var ph = COURSE.filter(function (x) { return x.id === p.id; })[0]; var have = p.units.reduce(function (a, u) { return a + u.s.length; }, 0);
-      html += '<tr><td><b>' + esc(ph ? ph.short : p.id) + '</b><br><small>' + esc(p.level) + '</small></td><td>' + p.weeks + ' tuần<br><small>' + p.hours + ' giờ</small></td><td><small>' + esc(p.words) + '</small></td><td><small>' + have + ' buổi mở đầu / ' + p.units.length + ' bài</small></td></tr>'; });
+      html += '<tr><td><b>' + esc(ph ? ph.short : p.id) + '</b><br><small>' + esc(p.level) + '</small></td><td>' + p.weeks + ' tuần<br><small>' + p.hours + ' giờ</small></td><td><small>' + esc(p.words) + '</small></td><td><small>' + have + ' tuần có sẵn / ' + p.units.length + ' bài</small></td></tr>'; });
     html += '</table><h3>Kế hoạch mỗi tuần</h3><table class="pt">' + PLAN.week.map(function (w) { return '<tr><td style="white-space:nowrap"><b>' + esc(w[0]) + '</b></td><td>' + esc(w[1]) + '</td></tr>'; }).join('') + '</table>' +
       '<p class="muted">Quy tắc vàng: không bỏ 2 ngày liên tiếp; ngày bận chỉ ôn thẻ 5 phút. Nghỉ hơn một tuần thì quay lại bằng một tuần chỉ ôn.</p></details>';
     html += '<details class="card"><summary>Cách học hiệu quả (đọc 1 lần)</summary><div class="theory">' +
@@ -279,7 +293,8 @@
         html += '<div style="margin-top:10px"><b>' + esc(u.t) + '</b> <span class="muted">· ' + u.weeks + ' tuần' + (u.book ? ' · ' + esc(u.book) : '') + '</span>' + (u.note ? '<div class="note muted">' + esc(u.note) + '</div>' : '') + (u.extra ? '<div class="note muted">' + esc(u.extra) + '</div>' : '') + '</div>';
         u.s.forEach(function (sid) { var s = SESSION_BY_ID[sid]; if (!s) return;
           var st = isPassed(s) ? '✅' : (isUnlocked(s) ? '▶️' : '🔒');
-          html += '<div class="session-row" data-open="' + s.id + '"><div class="st">' + st + '</div><div class="t">Buổi ' + s.no + ': ' + esc(s.title) + '<small>' + s.mins + ' phút · ' + esc(s.goal) + '</small></div></div>'; });
+          var dd = isPassed(s) ? 7 : currentDay(s) - 1;
+          html += '<div class="session-row" data-open="' + s.id + '"><div class="st">' + st + '</div><div class="t">Tuần ' + s.no + ': ' + esc(s.title) + '<small>' + (isPassed(s) ? 'hoàn thành' : dd + '/7 ngày xong') + ' · ' + esc(s.goal) + '</small></div></div>'; });
         if (!u.s.length) html += '<div class="session-row" style="cursor:default;opacity:.7"><div class="st">📘</div><div class="t">Học theo sách<small>Thêm từ mới của bài vào "Thẻ của tôi" (tab Ôn thẻ) và dán câu mẫu vào Luyện âm.</small></div></div>';
       });
       html += '</div>';
@@ -290,65 +305,77 @@
   }
   function openSession(id) {
     var s = SESSION_BY_ID[id];
-    if (!isUnlocked(s)) { toast('🔒 Buổi này chưa mở. Hãy hoàn thành buổi trước (hoặc tắt "chế độ nghiêm ngặt" trong Thêm).', 3500); return; }
+    if (!isUnlocked(s)) { toast('🔒 Tuần này chưa mở. Hãy hoàn thành tuần trước (hoặc tắt "chế độ nghiêm ngặt" trong Thêm).', 3500); return; }
     S.current = id; save(); go('session');
   }
 
-  /* ================= BUỔI HỌC ================= */
-  var STEPS = [['cards', '1 · Ôn thẻ'], ['learn', '2 · Học mới'], ['speak', '3 · Nghe & nhại'], ['self', '4 · Tự dùng'], ['quiz', '5 · Kiểm tra'], ['result', '✓ Kết quả']];
-  var stepNow = 'cards';
-  function renderSession(step) {
+  /* ================= TUẦN HỌC: ngày + nhiệm vụ + khối thực hành ================= */
+  var dayNow = 1;
+  function renderSession(day, block, arg) {
     var s = S.current ? SESSION_BY_ID[S.current] : null;
     if (!s) { s = nextSession(); S.current = s.id; save(); }
-    if (step) stepNow = step;
-    setTitle(s.phase.short + ' · Buổi ' + s.no + ': ' + s.title);
+    if (day) dayNow = day; else dayNow = currentDay(s);
+    setTitle(s.phase.short + ' · Tuần ' + s.no + ': ' + s.title);
     $('#btn-back').hidden = false;
-    var st = sess(s.id);
-    var html = '<div class="steps">' + STEPS.map(function (x) {
-      var done = { cards: cardsProgress(s).ok, learn: st.seen, speak: speakProgress(s).done, self: st.selfUse, quiz: (st.quiz || 0) >= S.settings.quizPass && (!s.toneDrill || (st.tone || 0) >= 70), result: st.passed }[x[0]];
-      return '<button data-step="' + x[0] + '" class="' + (x[0] === stepNow ? 'active' : '') + (done ? ' done' : '') + '">' + (done ? '✓ ' : '') + x[1] + '</button>';
-    }).join('') + '</div>';
+    var spec = daySpec(s, dayNow);
+    var html = '<div class="steps">';
+    for (var d = 1; d <= 7; d++) { var dn = dayDone(s, d), un = isDayUnlocked(s, d); html += '<button data-day="' + d + '" class="' + (d === dayNow ? 'active' : '') + (dn ? ' done' : '') + '" ' + (un ? '' : 'disabled') + '>' + (dn ? '✓ ' : (un ? '' : '🔒 ')) + DAY_NAMES[d] + '</button>'; }
+    html += '</div>';
+    var doneN = spec.tasks.filter(function (t) { return t.done; }).length;
+    html += '<div class="card' + (spec.done ? ' ok' : '') + '"><div class="row"><div class="grow"><b>' + DAY_NAMES[dayNow] + ' · ' + esc(spec.title) + '</b><div class="muted">~' + spec.mins + ' phút · ' + doneN + '/' + spec.tasks.length + ' nhiệm vụ xong</div></div></div><div class="progress"><div style="width:' + Math.round(100 * doneN / spec.tasks.length) + '%"></div></div>';
+    spec.tasks.forEach(function (t, i) {
+      html += '<div class="check"><div class="mark">' + (t.done ? '✅' : (i === 0 || spec.tasks[i - 1].done ? '👉' : '⬜')) + '</div><div class="grow">' + esc(t.label) + (t.target > 1 ? ' <span class="badge ' + (t.done ? 'ok' : '') + '">' + t.prog + '/' + t.target + '</span>' : '') + '</div>' + (t.done ? '' : '<button class="btn sm primary" data-task="' + i + '">Làm</button>') + '</div>';
+    });
+    if (spec.done) {
+      if (dayNow < 7) html += '<button class="btn primary block" data-day-go="' + (dayNow + 1) + '" style="margin-top:10px">Xong! Sang ' + DAY_NAMES[dayNow + 1] + ' →</button><p class="muted">Lời khuyên: để mai hãy làm ngày tiếp theo. Hôm nay còn thời gian thì ôn thêm thẻ.</p>';
+      else { var nx = SESSIONS[s.index + 1]; html += nx ? '<button class="btn primary block" data-open-next="' + nx.id + '" style="margin-top:10px">🎉 Tuần hoàn thành · Sang tuần ' + nx.no + ': ' + esc(nx.title) + ' →</button>' : '<p>🏆 Bạn đã đi hết nội dung trong app. Tiếp tục ôn thẻ mỗi ngày và theo lộ trình với sách.</p>'; }
+    }
+    html += '</div>';
     var u = UNIT_OF[s.id];
-    if (u) html += '<details class="card"><summary>' + esc(u.t) + ' · ' + u.weeks + ' tuần' + (u.book ? ' · ' + esc(u.book) : '') + '</summary><p class="muted">Buổi này là buổi mở đầu (Ngày 1). Kế hoạch các ngày còn lại trong tuần:</p><table class="pt">' + PLAN.week.map(function (w) { return '<tr><td style="white-space:nowrap"><b>' + esc(w[0]) + '</b></td><td>' + esc(w[1]) + '</td></tr>'; }).join('') + '</table>' + (u.extra ? '<p class="muted">' + esc(u.extra) + '</p>' : '') + '</details>';
+    if (u) html += '<details class="card"><summary>' + esc(u.t) + (u.book ? ' · ' + esc(u.book) : '') + '</summary><p class="muted">Tuần này trong app gồm 7 ngày như thanh trên. ' + (u.extra ? esc(u.extra) : 'Nếu có sách 當代中文課程, học thêm hội thoại 2 và bài tập của bài tương ứng vào ngày 3–4, thêm từ mới vào "Thẻ của tôi".') + '</p></details>';
     html += '<div id="step"></div>';
     VIEW.innerHTML = html;
-    $$('[data-step]', VIEW).forEach(function (b) { b.addEventListener('click', function () { renderSession(b.dataset.step); }); });
-    ({ cards: stepCards, learn: stepLearn, speak: stepSpeak, self: stepSelf, quiz: stepQuiz, result: stepResult })[stepNow](s, $('#step'));
+    $$('[data-day]', VIEW).forEach(function (b) { b.addEventListener('click', function () { renderSession(+b.dataset.day); }); });
+    $$('[data-day-go]', VIEW).forEach(function (b) { b.addEventListener('click', function () { renderSession(+b.dataset.dayGo); }); });
+    $$('[data-open-next]', VIEW).forEach(function (b) { b.addEventListener('click', function () { openSession(b.dataset.openNext); }); });
+    $$('[data-task]', VIEW).forEach(function (b) { b.addEventListener('click', function () { var t = spec.tasks[+b.dataset.task]; renderSession(dayNow, t.block, t.arg); }); });
+    if (block) { ({ cards: blockCards, learn: blockLearn, speak: blockSpeak, quiz: blockQuiz, tone: blockTone, self: blockSelf, listenAll: blockListenAll })[block](s, $('#step'), arg || {}); setTimeout(function () { var el = $('#step'); if (el) window.scrollTo(0, el.offsetTop - 70); }, 50); }
   }
-  function nextStepBtn(step, label) { return '<button class="btn primary block" data-next="' + step + '">' + (label || 'Bước tiếp theo') + ' →</button>'; }
-  function bindNext(root) { $$('[data-next]', root).forEach(function (b) { b.addEventListener('click', function () { renderSession(b.dataset.next); }); }); }
+  function backToList(root) { root.insertAdjacentHTML('beforeend', '<div class="card"><button class="btn block" data-back-list>↑ Về danh sách nhiệm vụ</button></div>'); $$('[data-back-list]', root).forEach(function (b) { b.addEventListener('click', function () { renderSession(dayNow); }); }); }
 
-  /* ---- Bước 1: Ôn thẻ (thẻ đến hạn + thẻ mới của buổi) ---- */
-  function stepCards(s, root) {
-    var cards = cardsOf(s), newCards = cards.filter(function (c) { return !S.srs[c.id] || S.srs[c.id].reps === 0; });
-    var due = dueCards();
-    var queue = due.concat(newCards.filter(function (c) { return due.indexOf(c) < 0; }));
-    var intro = '<div class="card"><b>Khối 1 · Ôn thẻ (5–7 phút)</b><p class="muted">Ôn thẻ đến hạn trước (' + due.length + '), rồi học thẻ mới của buổi này (' + newCards.length + '). Nhìn mặt trước, tự đọc to pinyin và nghĩa, rồi bấm lật và tự chấm thật lòng.</p>' +
-      '<p class="muted">Thang chấm: <b>Quên</b> = không nhớ gì · <b>Khó</b> = nhớ sau khi nghĩ lâu · <b>Tốt</b> = nhớ trong 3 giây · <b>Dễ</b> = nhớ ngay.</p></div>';
-    if (!queue.length) { root.innerHTML = intro + '<div class="card ok">✅ Không còn thẻ cần ôn. ' + nextStepBtn('learn', 'Sang Học mới') + '</div>'; bindNext(root); return; }
-    root.innerHTML = intro + '<div id="flash"></div>';
-    runFlashcards(queue, $('#flash'), function () { renderSession('learn'); logActivity(); });
+  /* ---- Khối thẻ nhớ: đến hạn / từ mới / ôn tuần ---- */
+  function blockCards(s, root, arg) {
+    var ds = dayState(s, dayNow), queue, intro;
+    if (arg.mode === 'due') { queue = dueCards(); intro = '<b>Ôn thẻ đến hạn (' + queue.length + ')</b><p class="muted">Nhìn mặt trước, đọc to pinyin và nghĩa, bấm lật rồi tự chấm thật lòng.</p>'; }
+    else if (arg.mode === 'weak') { var ids = Object.keys(S.srs).filter(function (id) { return ALL_CARDS[id]; }).sort(function (a, b) { return (S.srs[b].lapses - S.srs[a].lapses) || (S.srs[a].ease - S.srs[b].ease); }).slice(0, 15); var own = cardsOf(s); queue = own.concat(ids.map(function (id) { return ALL_CARDS[id]; }).filter(function (c) { return own.indexOf(c) < 0; })); intro = '<b>Ôn cả tuần: ' + queue.length + ' thẻ</b><p class="muted">Toàn bộ thẻ của tuần này cộng 15 thẻ bạn hay quên nhất.</p>'; }
+    else { queue = cardsPart(s, arg.part); intro = '<b>Học ' + queue.length + ' từ mới (phần ' + (arg.part === 'A' ? '1' : '2') + ')</b><p class="muted">Thẻ mới: lật xem, nghe, đọc to 2 lần rồi chấm. Chấm "Quên" nếu chưa chắc để thẻ quay lại ngay.</p>'; }
+    intro += '<p class="muted">Thang chấm: <b>Quên</b> = không nhớ · <b>Khó</b> = nhớ sau khi nghĩ lâu · <b>Tốt</b> = nhớ trong 3 giây · <b>Dễ</b> = nhớ ngay.</p>';
+    if (!queue.length) { root.innerHTML = '<div class="card ok">' + intro + '✅ Không có thẻ nào cần làm.</div>'; if (arg.mode === 'due') { ds.review = true; save(); } backToList(root); return; }
+    root.innerHTML = '<div class="card">' + intro + '</div><div id="flash"></div>';
+    runFlashcards(queue, $('#flash'), function () { if (arg.mode === 'due') ds.review = true; if (arg.mode === 'weak') ds.weak = true; save(); logActivity(); recheckPass(s); renderSession(dayNow); });
   }
+
   function runFlashcards(queue, root, onDone) {
     var i = 0, flipped = false, again = [];
     function show() {
       if (i >= queue.length) {
         if (again.length) { queue = again; again = []; i = 0; toast('Ôn lại ' + queue.length + ' thẻ bạn chưa nhớ'); }
-        else { root.innerHTML = '<div class="card ok">🎉 Xong! ' + '<button class="btn primary block" id="fl-done">Tiếp tục →</button></div>'; $('#fl-done').addEventListener('click', onDone); return; }
+        else { root.innerHTML = '<div class="card ok">🎉 Xong lượt thẻ này! <button class="btn primary block" id="fl-done">Tiếp tục →</button></div>'; $('#fl-done').addEventListener('click', onDone); return; }
       }
       var c = queue[i]; flipped = false;
-      var reverse = c.type === 'v' && (S.srs[c.id] && S.srs[c.id].reps > 2) && Math.random() < 0.4; /* thỉnh thoảng hỏi ngược: nghĩa -> chữ */
+      var reverse = c.type === 'v' && (S.srs[c.id] && S.srs[c.id].reps > 2) && Math.random() < 0.4;
       root.innerHTML = '<div class="card"><div class="muted">Thẻ ' + (i + 1) + '/' + queue.length + (reverse ? ' · Nghĩa → chữ' : '') + '</div>' +
         '<div class="flash" id="fl-face">' + (reverse ? '<div class="meaning" style="font-size:22px">' + esc(c.back) + '</div>' + (c.hv ? '<div class="hv">Hán Việt: ' + esc(c.hv) + '</div>' : '') : '<div class="hanzi big">' + esc(c.front) + '</div>') + '<div class="muted">(chạm để lật)</div></div>' +
         '<div id="fl-back" hidden></div></div>';
       $('#fl-face').addEventListener('click', flip);
       function flip() {
         if (flipped) return; flipped = true;
+        var word = c.front.split(/[\s\/(]/)[0];
         $('#fl-face').innerHTML = '<div class="hanzi big">' + esc(c.front) + '</div>' + pinyinHtml(c.pinyin) + (c.hv ? '<div class="hv">Hán Việt: ' + esc(c.hv) + '</div>' : '') + '<div class="meaning" style="font-size:20px;margin-top:6px">' + esc(c.back) + '</div>' + (c.note ? '<div class="note muted">' + esc(c.note) + '</div>' : '') +
-          '<div class="row" style="justify-content:center;margin-top:8px">' + speakerBtns(c.front.split(/[\s\/(]/)[0]) + '</div>';
+          '<div class="row" style="justify-content:center;margin-top:8px">' + speakerBtns(word) + '</div>';
         var b = $('#fl-back'); b.hidden = false;
         b.innerHTML = '<div class="grades"><button data-g="0">Quên<small>10 phút</small></button><button data-g="1">Khó<small>' + ivLabel(c.id, 1) + '</small></button><button data-g="2">Tốt<small>' + ivLabel(c.id, 2) + '</small></button><button data-g="3">Dễ<small>' + ivLabel(c.id, 3) + '</small></button></div>';
-        speak(c.front.split(/[\s\/(]/)[0]);
+        speak(word);
         $$('[data-g]', b).forEach(function (g) { g.addEventListener('click', function () { var gg = +g.dataset.g; grade(c.id, gg); if (gg === 0) again.push(c); i++; show(); }); });
       }
     }
@@ -356,66 +383,60 @@
   }
   function ivLabel(id, g) { var c = S.srs[id] || { ease: 2.5, iv: 0 }; var iv = g === 1 ? Math.max(1, Math.round(c.iv * 1.2)) : g === 2 ? (c.iv === 0 ? 1 : Math.round(c.iv * c.ease)) : (c.iv === 0 ? 3 : Math.round(c.iv * c.ease * 1.3)); return iv + ' ngày'; }
 
-  /* ---- Bước 2: Học mới ---- */
-  function stepLearn(s, root) {
-    var st = sess(s.id);
-    var html = '<div class="card"><b>Khối 2 · Học mới (10–13 phút)</b><p><b>Mục tiêu:</b> ' + esc(s.goal) + '</p><p><b>Phát âm trọng tâm:</b> ' + esc(s.focus) + '</p></div>';
-    (s.theory || []).forEach(function (t) { html += '<div class="card"><h3 style="margin-top:0">' + esc(t.t) + '</h3><div class="theory">' + esc(t.b) + '</div></div>'; });
+  /* ---- Khối học mới: lý thuyết + từ vựng (một phần) + câu/hội thoại/bài đọc ---- */
+  function blockLearn(s, root, arg) {
+    var ds = dayState(s, dayNow), part = arg.part || 'A';
+    var html = '<div class="card"><b>Học mới · phần ' + (part === 'A' ? '1' : '2') + '</b><p><b>Mục tiêu tuần:</b> ' + esc(s.goal) + '</p><p><b>Phát âm trọng tâm:</b> ' + esc(s.focus) + '</p></div>';
+    if (part === 'A') (s.theory || []).forEach(function (t) { html += '<div class="card"><h3 style="margin-top:0">' + esc(t.t) + '</h3><div class="theory">' + esc(t.b) + '</div></div>'; });
+    else html += '<details class="card"><summary>Xem lại lý thuyết</summary>' + (s.theory || []).map(function (t) { return '<h3>' + esc(t.t) + '</h3><div class="theory">' + esc(t.b) + '</div>'; }).join('') + '</details>';
     if (s.radicals) {
-      html += '<div class="card"><h3 style="margin-top:0">Bộ thủ (' + s.radicals.length + ')</h3><table class="pt"><tr><th>Bộ</th><th>Âm · Hán Việt</th><th>Nghĩa</th><th>Chữ có bộ này</th></tr>';
-      s.radicals.forEach(function (r) { html += '<tr><td class="hanzi" style="font-size:26px">' + esc(r[0]) + '</td><td>' + esc(P.marks(r[1])) + '<br><span class="hv">' + esc(r[2]) + '</span></td><td>' + esc(r[3]) + '</td><td class="hanzi" style="font-size:20px">' + esc(r[4]) + '</td></tr>'; });
+      var rads = s.radicals, half = Math.ceil(rads.length / 2), rs = part === 'A' ? rads.slice(0, half) : rads.slice(half);
+      html += '<div class="card"><h3 style="margin-top:0">Bộ thủ phần ' + (part === 'A' ? '1' : '2') + ' (' + rs.length + ')</h3><table class="pt"><tr><th>Bộ</th><th>Âm · Hán Việt</th><th>Nghĩa</th><th>Chữ có bộ này</th></tr>';
+      rs.forEach(function (r) { html += '<tr><td class="hanzi" style="font-size:26px">' + esc(r[0]) + '</td><td>' + esc(P.marks(r[1])) + '<br><span class="hv">' + esc(r[2]) + '</span></td><td>' + esc(r[3]) + '</td><td class="hanzi" style="font-size:20px">' + esc(r[4]) + '</td></tr>'; });
       html += '</table></div>';
     }
-    html += '<div class="card"><h3 style="margin-top:0">Từ vựng (' + s.vocab.length + ')</h3><p class="muted">Đọc Hán Việt trước, nghe mẫu, đọc to theo 2 lần.</p>';
-    s.vocab.forEach(function (v) {
-      html += '<div class="item row"><div class="grow"><div class="hanzi">' + esc(v[0]) + '</div>' + pinyinHtml(v[1]) + '<div class="meaning">' + esc(v[2]) + (v[3] ? ' <span class="hv">· HV: ' + esc(v[3]) + '</span>' : '') + '</div>' + (v[4] ? '<div class="note">' + esc(v[4]) + '</div>' : '') + '</div><div>' + speakerBtns(v[0]) + '</div></div>';
-    });
+    var vs = itemsOf(s, part === 'A' ? 'vocA' : 'vocB');
+    html += '<div class="card"><h3 style="margin-top:0">Từ vựng phần ' + (part === 'A' ? '1' : '2') + ' (' + vs.length + ')</h3><p class="muted">Đọc Hán Việt trước, nghe mẫu, đọc to theo 2 lần.</p>';
+    vs.forEach(function (v) { html += '<div class="item row"><div class="grow"><div class="hanzi">' + esc(v.hanzi) + '</div>' + pinyinHtml(v.pinyin) + '<div class="meaning">' + esc(v.vi) + (v.hv ? ' <span class="hv">· HV: ' + esc(v.hv) + '</span>' : '') + '</div>' + (v.note ? '<div class="note">' + esc(v.note) + '</div>' : '') + '</div><div>' + speakerBtns(v.hanzi) + '</div></div>'; });
     html += '</div>';
-    if (s.sentences && s.sentences.length) {
-      html += '<div class="card"><h3 style="margin-top:0">Mẫu câu (' + s.sentences.length + ')</h3>';
-      s.sentences.forEach(function (x) {
-        html += '<div class="item row"><div class="grow"><div class="hanzi" style="font-size:24px">' + esc(x[0]) + '</div>' + pinyinHtml(x[1]) + '<div class="meaning">' + esc(x[2]) + '</div>' + (x[3] ? '<div class="note">' + esc(x[3]) + '</div>' : '') + '</div><div>' + speakerBtns(x[0]) + '</div></div>';
-      });
-      html += '</div>';
+    function list(title, items, allText) {
+      if (!items.length) return '';
+      var h = '<div class="card dialog"><h3 style="margin-top:0">' + title + '</h3>' + (allText ? '<div class="row"><button class="btn sm" data-say="' + esc(allText) + '">🔊 Nghe cả đoạn</button></div>' : '');
+      items.forEach(function (x) { h += '<div class="item row"><div class="grow">' + (x.who ? '<div class="who">' + esc(x.who) + '</div>' : '') + '<div class="hanzi" style="font-size:23px">' + esc(x.hanzi) + '</div>' + pinyinHtml(x.pinyin) + '<div class="meaning">' + esc(x.vi) + '</div>' + (x.note ? '<div class="note">' + esc(x.note) + '</div>' : '') + '</div><div>' + speakerBtns(x.hanzi) + '</div></div>'; });
+      return h + '</div>';
     }
-    if (s.dialog) {
-      html += '<div class="card dialog"><h3 style="margin-top:0">Hội thoại</h3><div class="row"><button class="btn sm" data-say="' + esc(s.dialog.map(function (d) { return d[1]; }).join('。')) + '">🔊 Nghe cả đoạn</button></div>';
-      s.dialog.forEach(function (d) { html += '<div class="item row"><div class="grow"><div class="who">' + esc(d[0]) + '</div><div class="hanzi" style="font-size:22px">' + esc(d[1]) + '</div>' + pinyinHtml(d[2]) + '<div class="meaning">' + esc(d[3]) + '</div></div><div>' + speakerBtns(d[1]) + '</div></div>'; });
-      html += '</div>';
-    }
-    if (s.reading) {
-      html += '<div class="card"><h3 style="margin-top:0">Bài đọc: ' + esc(s.reading.title) + '</h3><div class="row"><button class="btn sm" data-say="' + esc(s.reading.text.map(function (d) { return d[0]; }).join('')) + '">🔊 Nghe cả bài</button></div>';
-      s.reading.text.forEach(function (d) { html += '<div class="item row"><div class="grow"><div class="hanzi" style="font-size:22px">' + esc(d[0]) + '</div>' + pinyinHtml(d[1]) + '<div class="meaning">' + esc(d[2]) + '</div></div><div>' + speakerBtns(d[0]) + '</div></div>'; });
-      html += '</div>';
-    }
-    html += '<div class="card">' + (st.seen ? '<p>✅ Đã đánh dấu học xong phần này.</p>' : '<button class="btn ok block" id="seen">✓ Tôi đã đọc lý thuyết và nghe hết từ vựng, mẫu câu</button>') + nextStepBtn('speak', 'Sang Nghe & nhại') + '</div>';
-    root.innerHTML = html; bindNext(root);
-    var b = $('#seen'); if (b) b.addEventListener('click', function () { st.seen = true; save(); logActivity(); recheckPass(s); renderSession('learn'); });
+    if (part === 'A') html += list('Mẫu câu', itemsOf(s, 'sent'));
+    else { html += list('Hội thoại', itemsOf(s, 'dlg'), (s.dialog || []).map(function (d) { return d[1]; }).join('。')); html += list('Bài đọc' + (s.reading ? ': ' + esc(s.reading.title) : ''), itemsOf(s, 'read'), s.reading ? s.reading.text.map(function (d) { return d[0]; }).join('') : ''); if (!s.dialog && !s.reading) html += list('Mẫu câu (ôn lại)', itemsOf(s, 'sent')); }
+    html += '<div class="card">' + (ds.seen ? '<p>✅ Đã xác nhận học xong phần này.</p>' : '<button class="btn ok block" id="seen">✓ Tôi đã đọc và nghe hết phần này</button>') + '</div>';
+    root.innerHTML = html;
+    var b = $('#seen'); if (b) b.addEventListener('click', function () { ds.seen = true; save(); logActivity(); recheckPass(s); renderSession(dayNow); });
+    backToList(root);
   }
 
-  /* ---- Bước 3: Nghe & nhại + chấm điểm ---- */
-  function stepSpeak(s, root) {
-    var st = sess(s.id), items = speakItems(s), sp = speakProgress(s);
-    var html = '<div class="card"><b>Khối 3 · Nghe & nhại, chấm điểm (4–6 phút)</b><p class="muted">Với mỗi câu: 🔊 nghe → đọc nhại ngay, bắt chước cả ngữ điệu → 🎤 bấm chấm điểm và đọc to khi thấy "Đang nghe". Điều kiện pass: ' + sp.need + '/' + items.length + ' mục đạt ≥ ' + S.settings.speakPass + ' điểm. Hiện có: <b>' + sp.ok + '</b>.</p>' +
-      (srOk() ? '' : '<p class="listen-status">Trình duyệt này không có nhận dạng giọng nói. Hãy dùng Chrome (Android/máy tính). Tạm thời bạn có thể tự đánh giá bằng nút "Tôi đã đọc theo được".</p>') +
-      (s.dialog ? '<button class="btn sm" id="shadow">▶ Nhại cả hội thoại (máy đọc từng câu, bạn nhại theo trong chỗ nghỉ)</button>' : '') + '</div>';
+  /* ---- Khối nghe & nhại + chấm điểm ---- */
+  function blockSpeak(s, root, arg) {
+    var ds = dayState(s, dayNow), items = itemsOf(s, arg.kind || 'all'), min = arg.min || S.settings.speakPass;
+    var ok = speakCount(ds, items, min);
+    var html = '<div class="card"><b>Nghe & nhại, chấm điểm</b><p class="muted">Với mỗi câu: 🔊 nghe → nhại ngay, bắt chước cả ngữ điệu → 🎤 chấm điểm và đọc to khi thấy "Đang nghe". ' + (arg.target ? 'Mục tiêu hôm nay: <b>' + arg.target + '</b> mục đạt ≥ ' + min + ' điểm. Hiện có: <b id="sp-ok">' + ok + '</b>.' : '') + '</p>' +
+      (srOk() ? '' : '<p class="listen-status">Trình duyệt này không có nhận dạng giọng nói. Hãy dùng Chrome. Tạm thời tự đánh giá bằng nút "Tôi đã đọc theo được".</p>') +
+      (s.dialog && (arg.kind === 'dlg' || arg.kind === 'all') ? '<button class="btn sm" id="shadow">▶ Nhại cả hội thoại (máy đọc từng câu, bạn nhại trong chỗ nghỉ) · đã làm ' + ds.shadow + ' lượt</button>' : '') + '</div>';
     items.forEach(function (it) {
-      var best = st.speak[it.key] || 0, cls = best >= S.settings.speakPass ? 'ok' : (best ? 'warn' : '');
+      var best = ds.speak[it.key] || 0, cls = best >= min ? 'ok' : (best ? 'warn' : '');
       html += '<div class="card item" data-key="' + it.key + '"><div class="row"><div class="grow">' + (it.who ? '<div class="who" style="color:var(--primary);font-size:13px;font-weight:700">' + esc(it.who) + '</div>' : '') +
         '<div class="hanzi" style="font-size:' + (it.hanzi.length > 10 ? 22 : 28) + 'px">' + esc(it.hanzi) + '</div>' + pinyinHtml(it.pinyin) + '<div class="meaning">' + esc(it.vi) + '</div>' + (it.note ? '<div class="note">' + esc(it.note) + '</div>' : '') + '</div>' +
         '<div style="text-align:center"><span class="badge ' + cls + '">' + (best ? best + ' đ' : '–') + '</span></div></div>' +
-        '<div class="row" style="margin-top:8px">' + speakerBtns(it.hanzi) + '<button class="btn primary sm" data-mic="' + it.key + '" ' + (srOk() ? '' : 'disabled') + '>🎤 Chấm điểm</button><button class="btn sm" data-rec="' + it.key + '">⏺ Ghi & nghe lại</button>' + (srOk() ? '' : '<button class="btn sm" data-manual="' + it.key + '">' + (st.manual[it.key] ? '✓ Đã đọc theo' : 'Tôi đã đọc theo được') + '</button>') + '</div>' +
+        '<div class="row" style="margin-top:8px">' + speakerBtns(it.hanzi) + '<button class="btn primary sm" data-mic="' + it.key + '" ' + (srOk() ? '' : 'disabled') + '>🎤 Chấm điểm</button><button class="btn sm" data-rec="' + it.key + '">⏺ Ghi & nghe lại</button>' + (srOk() ? '' : '<button class="btn sm" data-manual="' + it.key + '">' + (ds.manual[it.key] ? '✓ Đã đọc theo' : 'Tôi đã đọc theo được') + '</button>') + '</div>' +
         '<div class="result" id="res-' + it.key + '"></div></div>';
     });
-    html += '<div class="card">' + nextStepBtn('self', 'Sang Tự dùng') + '</div>';
-    root.innerHTML = html; bindNext(root);
-    $$('[data-mic]', root).forEach(function (b) { b.addEventListener('click', function () { scoreItem(s, items.filter(function (x) { return x.key === b.dataset.mic; })[0], b); }); });
+    root.innerHTML = html;
+    $$('[data-mic]', root).forEach(function (b) { b.addEventListener('click', function () { scoreItem(s, items.filter(function (x) { return x.key === b.dataset.mic; })[0], b, min, items); }); });
     $$('[data-rec]', root).forEach(function (b) { b.addEventListener('click', function () { quickRecord(b, $('#res-' + b.dataset.rec)); }); });
-    $$('[data-manual]', root).forEach(function (b) { b.addEventListener('click', function () { st.manual[b.dataset.manual] = true; save(); logActivity(); recheckPass(s); renderSession('speak'); }); });
-    var sh = $('#shadow'); if (sh) sh.addEventListener('click', function () { shadowDialog(s, sh); });
+    $$('[data-manual]', root).forEach(function (b) { b.addEventListener('click', function () { ds.manual[b.dataset.manual] = true; save(); logActivity(); recheckPass(s); renderSession(dayNow, 'speak', arg); }); });
+    var sh = $('#shadow'); if (sh) sh.addEventListener('click', function () { shadowDialog(s, sh, function () { ds.shadow++; save(); logActivity(); }); });
+    backToList(root);
   }
-  function scoreItem(s, it, btn) {
-    var st = sess(s.id), res = $('#res-' + it.key);
+  function scoreItem(s, it, btn, min, items) {
+    var ds = dayState(s, dayNow), st = sess(s.id), res = $('#res-' + it.key);
     res.innerHTML = '<p class="muted">Đang chuẩn bị micro…</p>'; btn.disabled = true;
     listen({
       onStart: function () { res.innerHTML = '<p class="listen-status">🎙️ Đang nghe… hãy đọc to: ' + esc(it.hanzi) + '</p>'; },
@@ -423,10 +444,11 @@
         var best = null;
         alts.forEach(function (a) { var r = P.score({ hanzi: it.hanzi, pinyin: it.pinyin }, a, CHARMAP); if (!best || r.score > best.score) best = r; });
         showScore(res, it, best);
-        if (best.score > (st.speak[it.key] || 0)) { st.speak[it.key] = best.score; save(); }
-        logActivity(); recheckPass(s);
-        var badge = $('[data-key="' + it.key + '"] .badge'); if (badge) { badge.textContent = (st.speak[it.key] || 0) + ' đ'; badge.className = 'badge ' + (st.speak[it.key] >= S.settings.speakPass ? 'ok' : 'warn'); }
-        var sp = speakProgress(s); var p = $('#step .card p.muted b'); if (p) p.textContent = sp.ok;
+        if (best.score > (ds.speak[it.key] || 0)) ds.speak[it.key] = best.score;
+        if (best.score > (st.speak[it.key] || 0)) st.speak[it.key] = best.score;
+        save(); logActivity(); recheckPass(s);
+        var badge = $('[data-key="' + it.key + '"] .badge'); if (badge) { badge.textContent = ds.speak[it.key] + ' đ'; badge.className = 'badge ' + (ds.speak[it.key] >= min ? 'ok' : 'warn'); }
+        var okEl = $('#sp-ok'); if (okEl) okEl.textContent = speakCount(ds, items, min);
         btn.disabled = false;
       },
       onError: function (m) { res.innerHTML = '<p class="listen-status">' + esc(m) + '</p>'; btn.disabled = false; },
@@ -455,94 +477,57 @@
     startRecord(function (blob) {
       btn.textContent = '⏺ Ghi & nghe lại'; btn.classList.remove('rec');
       var url = URL.createObjectURL(blob);
-      box.innerHTML = '<div class="row" style="margin-top:6px"><audio controls src="' + url + '" style="max-width:100%"></audio></div><div class="note muted">So sánh với mẫu: thanh 1 đủ cao chưa? thanh 4 rơi đủ mạnh chưa? b/d/g có bị rung như tiếng Việt không?</div>';
+      box.innerHTML = '<div class="row" style="margin-top:6px"><audio controls src="' + url + '" style="max-width:100%"></audio></div><div class="note muted">So với mẫu: thanh 1 đủ cao chưa? thanh 4 rơi đủ mạnh chưa? b/d/g có bị rung như tiếng Việt không?</div>';
     });
   }
-  function shadowDialog(s, btn) {
+  function shadowDialog(s, btn, onComplete) {
     if (stopShadow) { stopShadow(); stopShadow = null; btn.textContent = '▶ Nhại cả hội thoại'; return; }
     var lines = s.dialog.map(function (d) { return d[1]; }), i = 0, stopped = false;
     btn.textContent = '⏹ Dừng nhại';
     stopShadow = function () { stopped = true; speechSynthesis.cancel(); btn.textContent = '▶ Nhại cả hội thoại'; };
     function next() {
-      if (stopped || i >= lines.length) { stopShadow = null; btn.textContent = '▶ Nhại cả hội thoại'; if (!stopped) toast('Xong một lượt. Bấm lại để nhại lần nữa.'); return; }
+      if (stopped) { stopShadow = null; return; }
+      if (i >= lines.length) { stopShadow = null; if (onComplete) onComplete(); btn.textContent = '▶ Nhại cả hội thoại · xong 1 lượt ✓'; toast('Xong một lượt nhại. Bấm lại để nhại lần nữa.'); return; }
       var line = lines[i++]; toast('Nghe: ' + line, 2000);
       speak(line, false, function () { toast('Nhại theo: ' + line, 2500); setTimeout(next, 800 + line.length * 350); });
     }
     next();
   }
 
-  /* ---- Bước 4: Tự dùng ---- */
-  function stepSelf(s, root) {
-    var st = sess(s.id);
-    root.innerHTML = '<div class="card"><b>Khối 4 · Tự dùng (1–4 phút)</b><p>' + esc(s.selfUse) + '</p><p class="muted">Nói to về chính cuộc sống của bạn. Không cần đúng hết, cần dùng được từ vừa học. Ghi âm để sau 3 tháng nghe lại thấy tiến bộ.</p>' +
-      '<div class="row"><button class="btn primary" id="self-rec">⏺ Ghi âm</button><button class="btn" id="self-sr" ' + (srOk() ? '' : 'disabled') + '>🎤 Nói và xem máy nghe ra gì</button></div><div id="self-out"></div>' +
-      (st.selfUse ? '<p>✅ Đã làm.</p>' : '<button class="btn ok block" id="self-done" style="margin-top:10px">✓ Tôi đã nói / ghi âm xong</button>') + nextStepBtn('quiz', 'Sang Kiểm tra') + '</div>';
-    bindNext(root);
-    var out = $('#self-out');
-    $('#self-rec').addEventListener('click', function () {
-      var b = this;
-      if (recorder) { stopRecord(); return; }
-      b.textContent = '⏹ Dừng ghi'; b.classList.add('rec');
-      startRecord(function (blob) {
-        b.textContent = '⏺ Ghi âm'; b.classList.remove('rec');
-        var url = URL.createObjectURL(blob);
-        out.innerHTML = '<div class="row" style="margin-top:8px"><audio controls src="' + url + '"></audio><button class="btn sm" id="self-save">💾 Lưu vào hồ sơ</button></div>';
-        $('#self-save').addEventListener('click', function () {
-          saveRecording(blob, s.phase.short + ' Buổi ' + s.no + (s.milestone ? ' · MỐC' : '')).then(function () { toast('Đã lưu. Xem lại trong Thêm → Hồ sơ ghi âm.'); }).catch(function () { toast('Không lưu được.'); });
-        });
-        st.selfUse = true; save(); logActivity(); recheckPass(s);
-      });
-    });
-    $('#self-sr').addEventListener('click', function () {
-      var b = this; b.disabled = true;
-      listen({ onStart: function () { out.innerHTML = '<p class="listen-status">🎙️ Đang nghe… nói đi!</p>'; },
-        onResult: function (alts) { var t = alts[0]; var pin = P.hanChars(t).map(function (c) { return CHARMAP[c] ? P.toMark(CHARMAP[c]) : c; }).join(' '); out.innerHTML = '<div class="card"><div class="hanzi" style="font-size:22px">' + esc(t) + '</div><div class="pinyin">' + esc(pin) + '</div><div class="note muted">Nếu máy nghe ra đúng ý bạn, tức là người Đài cũng hiểu. Nếu sai, thử nói chậm và rõ thanh điệu hơn.</div></div>'; st.selfUse = true; save(); logActivity(); recheckPass(s); b.disabled = false; },
-        onError: function (m) { out.innerHTML = '<p class="listen-status">' + esc(m) + '</p>'; b.disabled = false; }, onEnd: function () { b.disabled = false; } });
-    });
-    var d = $('#self-done'); if (d) d.addEventListener('click', function () { st.selfUse = true; save(); logActivity(); recheckPass(s); renderSession('self'); });
-  }
-
-  /* ---- Bước 5: Kiểm tra (trắc nghiệm + nghe thanh điệu) ---- */
+  /* ---- Khối kiểm tra ---- */
   var ALL_VOCAB = []; SESSIONS.forEach(function (s) { (s.vocab || []).forEach(function (v) { ALL_VOCAB.push({ h: v[0], p: v[1], vi: v[2], sid: s.id }); }); });
-  function makeQuiz(s) {
+  function makeQuiz(s, mode, n) {
     var own = (s.vocab || []).map(function (v) { return { h: v[0], p: v[1], vi: v[2] }; });
     var rads = (s.radicals || []).map(function (r) { return { h: r[0].split(/[\s\/(]/)[0], p: r[1], vi: r[2] + ' · ' + r[3], rad: true }; });
-    var pool = own.concat(rads);
+    var pool = mode === 'rad' ? rads : (mode === 'final' ? own.concat(rads) : own);
     var others = ALL_VOCAB.filter(function (v) { return v.sid !== s.id; });
-    var qs = pick(pool, Math.min(10, pool.length)).map(function (it) {
-      var types = it.rad ? ['h2vi'] : ['h2vi', 'vi2h', 'listen', 'py2h'];
-      if (!ttsOk()) types = types.filter(function (t) { return t !== 'listen'; });
+    return pick(pool, Math.min(n, pool.length)).map(function (it) {
+      var types = it.rad ? ['h2vi'] : (mode === 'listen' ? ['listen'] : ['h2vi', 'vi2h', 'listen', 'py2h']);
+      if (!ttsOk()) types = types.map(function (t) { return t === 'listen' ? 'h2vi' : t; });
       var type = types[Math.floor(Math.random() * types.length)];
       var distract = pick((it.rad ? rads : own).filter(function (x) { return x.h !== it.h && x.vi !== it.vi; }), 3);
       if (distract.length < 3) distract = distract.concat(pick(others.filter(function (x) { return x.h !== it.h; }), 3 - distract.length));
-      var opts = shuffle([it].concat(distract));
-      var q = { type: type, it: it, opts: opts };
+      var q = { type: type, it: it, opts: shuffle([it].concat(distract)) };
       if (type === 'h2vi') { q.prompt = '<div class="hanzi big">' + esc(it.h) + '</div><p class="muted">Nghĩa là gì?</p>'; q.label = function (o) { return o.vi; }; }
       else if (type === 'vi2h') { q.prompt = '<div style="font-size:22px"><b>' + esc(it.vi) + '</b></div><p class="muted">Chữ nào?</p>'; q.label = function (o) { return o.h; }; }
       else if (type === 'py2h') { q.prompt = '<div class="pinyin show" style="font-size:26px">' + esc(P.marks(it.p)) + '</div><p class="muted">Pinyin này là chữ nào?</p>'; q.label = function (o) { return o.h + ' · ' + o.vi; }; }
-      else { q.prompt = '<button class="btn primary" data-say="' + esc(it.h) + '">🔊 Nghe</button><p class="muted">Bạn nghe thấy từ nào?</p>'; q.label = function (o) { return o.h + ' · ' + o.vi; }; q.auto = it.h; }
+      else { q.prompt = '<button class="btn primary" data-say="' + esc(it.h) + '">🔊 Nghe lại</button><p class="muted">Bạn nghe thấy từ nào?</p>'; q.label = function (o) { return mode === 'listen' ? o.vi : o.h + ' · ' + o.vi; }; q.auto = it.h; }
       return q;
     });
-    return qs;
   }
-  function stepQuiz(s, root) {
-    var st = sess(s.id);
-    var html = '<div class="card"><b>Khối 5 · Kiểm tra</b><p class="muted">10 câu trắc nghiệm từ vựng' + (s.radicals ? ' và bộ thủ' : '') + '. Cần ≥ ' + S.settings.quizPass + '%. Cao nhất: <b>' + (st.quiz || 0) + '%</b>.</p><button class="btn primary block" id="q-start">Bắt đầu kiểm tra</button></div>';
-    if (s.toneDrill) html += '<div class="card"><b>Nghe đoán thanh điệu</b><p class="muted">10 lần nghe một chữ, chọn thanh 1–4. Cần ≥ 70%. Cao nhất: <b>' + (st.tone || 0) + '%</b>.</p><button class="btn block" id="t-start">Bắt đầu nghe thanh điệu</button></div>';
-    html += '<div id="q-area"></div><div class="card">' + nextStepBtn('result', 'Xem kết quả buổi') + '</div>';
-    root.innerHTML = html; bindNext(root);
-    $('#q-start').addEventListener('click', function () { runQuiz(s, $('#q-area')); });
-    var t = $('#t-start'); if (t) t.addEventListener('click', function () { runToneDrill(s, $('#q-area')); });
+  function blockQuiz(s, root, arg) {
+    var ds = dayState(s, dayNow), names = { vocab: 'Kiểm tra từ vựng', listen: 'Nghe hiểu', final: 'Kiểm tra tổng hợp', rad: 'Kiểm tra bộ thủ' };
+    root.innerHTML = '<div class="card"><b>' + names[arg.mode] + ' · ' + arg.n + ' câu</b><p class="muted">Cần ≥ ' + arg.min + '%. Cao nhất hôm nay: <b>' + (ds[arg.field] || 0) + '%</b>. ' + (arg.mode === 'listen' ? 'Nghe rồi chọn nghĩa, không nhìn chữ.' : 'Làm lại bao nhiêu lần cũng được.') + '</p><button class="btn primary block" id="q-start">Bắt đầu</button></div><div id="q-area"></div>';
+    $('#q-start').addEventListener('click', function () { runQuiz(s, $('#q-area'), arg); });
+    backToList(root);
   }
-  function runQuiz(s, root) {
-    var qs = makeQuiz(s), i = 0, correct = 0, st = sess(s.id);
-    window.scrollTo(0, root.offsetTop - 60);
+  function runQuiz(s, root, arg) {
+    var qs = makeQuiz(s, arg.mode, arg.n), i = 0, correct = 0, ds = dayState(s, dayNow);
     function show() {
       if (i >= qs.length) {
-        var pct = Math.round(100 * correct / qs.length); if (pct > (st.quiz || 0)) st.quiz = pct; save(); logActivity(); recheckPass(s);
-        renderSession('quiz'); root = $('#q-area');
-        root.innerHTML = '<div class="card ' + (pct >= S.settings.quizPass ? 'ok' : '') + '"><div class="score ' + (pct >= S.settings.quizPass ? 'good' : 'low') + '">' + pct + '% (' + correct + '/' + qs.length + ')</div><p>' + (pct >= S.settings.quizPass ? '✅ Đạt yêu cầu.' : '❌ Chưa đạt. Xem lại từ vựng rồi làm lại.') + '</p><button class="btn block" id="q-again">Làm lại</button></div>';
-        $('#q-again').addEventListener('click', function () { runQuiz(s, root); }); return;
+        var pct = Math.round(100 * correct / qs.length), ok = pct >= arg.min; if (pct > (ds[arg.field] || 0)) ds[arg.field] = pct; save(); logActivity(); recheckPass(s);
+        root.innerHTML = '<div class="card ' + (ok ? 'ok' : '') + '"><div class="score ' + (ok ? 'good' : 'low') + '">' + pct + '% (' + correct + '/' + qs.length + ')</div><p>' + (ok ? '✅ Đạt yêu cầu.' : '❌ Chưa đạt. Xem lại từ vựng rồi làm lại.') + '</p><div class="row"><button class="btn" id="q-again">Làm lại</button><button class="btn primary" id="q-back">Về danh sách nhiệm vụ</button></div></div>';
+        $('#q-again').addEventListener('click', function () { runQuiz(s, root, arg); }); $('#q-back').addEventListener('click', function () { renderSession(dayNow); }); return;
       }
       var q = qs[i];
       root.innerHTML = '<div class="card"><div class="muted">Câu ' + (i + 1) + '/' + qs.length + '</div>' + q.prompt + '<div class="options">' + q.opts.map(function (o, k) { return '<button data-k="' + k + '">' + esc(q.label(o)) + '</button>'; }).join('') + '</div></div>';
@@ -553,24 +538,29 @@
         var o = q.opts[+b.dataset.k], ok = o === q.it; if (ok) correct++;
         b.classList.add(ok ? 'correct' : 'wrong');
         $$('[data-k]', root).forEach(function (x) { if (q.opts[+x.dataset.k] === q.it) x.classList.add('correct'); });
-        var fb = document.createElement('div'); fb.className = 'card'; fb.innerHTML = '<div class="hanzi">' + esc(q.it.h) + '</div>' + pinyinHtml(q.it.p) + '<div>' + esc(q.it.vi) + '</div>' + '<button class="btn primary block" id="q-next">' + (i + 1 < qs.length ? 'Câu tiếp' : 'Xem điểm') + '</button>';
+        var fb = document.createElement('div'); fb.className = 'card'; fb.innerHTML = '<div class="hanzi">' + esc(q.it.h) + '</div>' + pinyinHtml(q.it.p) + '<div>' + esc(q.it.vi) + '</div><button class="btn primary block" id="q-next">' + (i + 1 < qs.length ? 'Câu tiếp' : 'Xem điểm') + '</button>';
         root.appendChild(fb); $('.pinyin', fb).classList.add('show'); if (!q.auto) speak(q.it.h);
         $('#q-next').addEventListener('click', function () { i++; show(); });
       }); });
     }
     show();
   }
+  function blockTone(s, root) {
+    var ds = dayState(s, dayNow);
+    root.innerHTML = '<div class="card"><b>Nghe đoán thanh điệu · 10 lần</b><p class="muted">Cần ≥ 70%. Cao nhất hôm nay: <b>' + (ds.tone || 0) + '%</b>.</p><button class="btn primary block" id="t-start">Bắt đầu</button></div><div id="q-area"></div>';
+    $('#t-start').addEventListener('click', function () { runToneDrill(s, $('#q-area')); });
+    backToList(root);
+  }
   function runToneDrill(s, root) {
     var chars = [];
-    speakItems(s).forEach(function (it) { var cs = P.hanChars(it.hanzi), sy = P.split(it.pinyin); cs.forEach(function (c, k) { var p = P.parse(sy[k] || ''); if (p && p.tone >= 1 && p.tone <= 4) chars.push({ c: c, p: sy[k], tone: p.tone }); }); });
+    itemsOf(s, 'all').forEach(function (it) { var cs = P.hanChars(it.hanzi), sy = P.split(it.pinyin); cs.forEach(function (c, k) { var p = P.parse(sy[k] || ''); if (p && p.tone >= 1 && p.tone <= 4) chars.push({ c: c, p: sy[k], tone: p.tone }); }); });
     var seen = {}; chars = chars.filter(function (x) { if (seen[x.c]) return false; seen[x.c] = 1; return true; });
-    var qs = pick(chars, 10), i = 0, correct = 0, st = sess(s.id);
+    var qs = pick(chars, 10), i = 0, correct = 0, ds = dayState(s, dayNow);
     function show() {
       if (i >= qs.length) {
-        var pct = Math.round(100 * correct / qs.length); if (pct > (st.tone || 0)) st.tone = pct; save(); logActivity(); recheckPass(s);
-        renderSession('quiz'); root = $('#q-area');
-        root.innerHTML = '<div class="card ' + (pct >= 70 ? 'ok' : '') + '"><div class="score ' + (pct >= 70 ? 'good' : 'low') + '">' + pct + '% (' + correct + '/' + qs.length + ')</div><p>' + (pct >= 70 ? '✅ Tai bạn đã nghe ra thanh điệu.' : '❌ Chưa đạt. Nghe lại bài thanh điệu rồi thử lại.') + '</p><button class="btn block" id="t-again">Làm lại</button></div>';
-        $('#t-again').addEventListener('click', function () { runToneDrill(s, root); }); return;
+        var pct = Math.round(100 * correct / qs.length); if (pct > (ds.tone || 0)) ds.tone = pct; save(); logActivity(); recheckPass(s);
+        root.innerHTML = '<div class="card ' + (pct >= 70 ? 'ok' : '') + '"><div class="score ' + (pct >= 70 ? 'good' : 'low') + '">' + pct + '% (' + correct + '/' + qs.length + ')</div><p>' + (pct >= 70 ? '✅ Tai bạn đã nghe ra thanh điệu.' : '❌ Chưa đạt. Nghe lại bài thanh điệu rồi thử lại.') + '</p><div class="row"><button class="btn" id="t-again">Làm lại</button><button class="btn primary" id="t-back">Về danh sách nhiệm vụ</button></div></div>';
+        $('#t-again').addEventListener('click', function () { runToneDrill(s, root); }); $('#t-back').addEventListener('click', function () { renderSession(dayNow); }); return;
       }
       var q = qs[i];
       root.innerHTML = '<div class="card"><div class="muted">Nghe ' + (i + 1) + '/' + qs.length + '</div><button class="btn primary" data-say="' + esc(q.c) + '">🔊 Nghe lại</button><p class="muted">Chữ vừa nghe mang thanh mấy?</p><div class="options" style="grid-template-columns:repeat(4,1fr)">' + [1, 2, 3, 4].map(function (t) { return '<button data-t="' + t + '" style="text-align:center">' + t + '<br><small>' + ['ā cao đều', 'á đi lên', 'ǎ xuống lên', 'à rơi mạnh'][t - 1] + '</small></button>'; }).join('') + '</div></div>';
@@ -586,20 +576,43 @@
     show();
   }
 
-  /* ---- Kết quả & điều kiện pass ---- */
-  function stepResult(s, root) {
-    var st = sess(s.id), list = criteria(s), all = list.every(function (c) { return c.ok; });
-    var html = '<div class="card ' + (all ? 'ok' : '') + '"><h3 style="margin-top:0">' + (all ? '🎉 Buổi này đã hoàn thành' : 'Điều kiện pass buổi') + '</h3>';
-    list.forEach(function (c) { html += '<div class="check"><div class="mark">' + (c.ok ? '✅' : '⬜') + '</div><div>' + esc(c.label) + (c.ok ? '' : '<div class="note muted">' + esc(c.hint) + '</div>') + '</div></div>'; });
-    if (!all) html += '<p class="muted" style="margin-top:10px">Chưa đủ cũng không sao: học tiếp ngày mai, tiến độ được lưu trên máy này.</p>';
-    html += '</div>';
-    var nx = SESSIONS[s.index + 1];
-    if (all && nx) html += '<div class="card"><button class="btn primary block" id="go-next">▶ Buổi ' + nx.no + ': ' + esc(nx.title) + '</button><p class="muted">Lời khuyên: để sang ngày mai hãy học buổi mới. Hôm nay chỉ cần ôn thẻ thêm nếu còn thời gian.</p></div>';
-    if (all && !nx) html += '<div class="card ok">🏆 Bạn đã đi hết lộ trình trong app. Bước tiếp theo: đăng ký thi TOCFL, xem phim Đài Loan có phụ đề tiếng Trung, và tiếp tục ôn thẻ mỗi ngày.</div>';
-    html += '<div class="card"><button class="btn block" id="reset-s">Làm lại buổi này từ đầu (xoá điểm của buổi)</button></div>';
-    root.innerHTML = html;
-    var g = $('#go-next'); if (g) g.addEventListener('click', function () { openSession(nx.id); });
-    $('#reset-s').addEventListener('click', function () { if (confirm('Xoá điểm nói, điểm kiểm tra và trạng thái pass của buổi này?')) { S.sessions[s.id] = undefined; delete S.sessions[s.id]; save(); renderSession('cards'); } });
+  /* ---- Khối tự dùng ---- */
+  function blockSelf(s, root, arg) {
+    var ds = dayState(s, dayNow);
+    var prompt = arg.short ? 'Nói to 1–2 câu về chính bạn, dùng ít nhất một từ vừa học hôm nay. Ví dụ: ' + esc((s.sentences || [['']])[0][0]) + ' → thay bằng thông tin thật.' : esc(s.selfUse);
+    root.innerHTML = '<div class="card"><b>Tự dùng</b><p>' + prompt + '</p><p class="muted">Không cần đúng hết, cần dùng được từ vừa học. Ghi âm để sau 3 tháng nghe lại thấy tiến bộ.</p>' +
+      '<div class="row"><button class="btn primary" id="self-rec">⏺ Ghi âm</button><button class="btn" id="self-sr" ' + (srOk() ? '' : 'disabled') + '>🎤 Nói và xem máy nghe ra gì</button></div><div id="self-out"></div>' +
+      (ds.self ? '<p>✅ Đã làm.</p>' : '<button class="btn ok block" id="self-done" style="margin-top:10px">✓ Tôi đã nói xong</button>') + '</div>';
+    var out = $('#self-out');
+    $('#self-rec').addEventListener('click', function () {
+      var b = this; if (recorder) { stopRecord(); return; }
+      b.textContent = '⏹ Dừng ghi'; b.classList.add('rec');
+      startRecord(function (blob) {
+        b.textContent = '⏺ Ghi âm'; b.classList.remove('rec');
+        var url = URL.createObjectURL(blob);
+        out.innerHTML = '<div class="row" style="margin-top:8px"><audio controls src="' + url + '"></audio><button class="btn sm" id="self-save">💾 Lưu vào hồ sơ</button></div>';
+        $('#self-save').addEventListener('click', function () { saveRecording(blob, s.phase.short + ' Tuần ' + s.no + ' ' + DAY_NAMES[dayNow] + (s.milestone && !arg.short ? ' · MỐC' : '')).then(function () { toast('Đã lưu. Xem lại trong Thêm → Hồ sơ ghi âm.'); }).catch(function () { toast('Không lưu được.'); }); });
+        ds.self = true; save(); logActivity(); recheckPass(s);
+      });
+    });
+    $('#self-sr').addEventListener('click', function () {
+      var b = this; b.disabled = true;
+      listen({ onStart: function () { out.innerHTML = '<p class="listen-status">🎙️ Đang nghe… nói đi!</p>'; },
+        onResult: function (alts) { var t = alts[0]; var pin = P.hanChars(t).map(function (c) { return CHARMAP[c] ? P.toMark(CHARMAP[c]) : c; }).join(' '); out.innerHTML = '<div class="card"><div class="hanzi" style="font-size:22px">' + esc(t) + '</div><div class="pinyin">' + esc(pin) + '</div><div class="note muted">Nếu máy nghe ra đúng ý bạn, người Đài cũng hiểu. Nếu sai, nói chậm và rõ thanh điệu hơn.</div></div>'; ds.self = true; save(); logActivity(); recheckPass(s); b.disabled = false; },
+        onError: function (m) { out.innerHTML = '<p class="listen-status">' + esc(m) + '</p>'; b.disabled = false; }, onEnd: function () { b.disabled = false; } });
+    });
+    var d = $('#self-done'); if (d) d.addEventListener('click', function () { ds.self = true; save(); logActivity(); recheckPass(s); renderSession(dayNow); });
+    backToList(root);
+  }
+
+  /* ---- Khối nghe cả bài (không nhìn chữ) ---- */
+  function blockListenAll(s, root) {
+    var ds = dayState(s, dayNow);
+    var text = s.dialog ? s.dialog.map(function (d) { return d[1]; }).join('。') : (s.reading ? s.reading.text.map(function (d) { return d[0]; }).join('') : (s.sentences || []).map(function (x) { return x[0]; }).join(''));
+    root.innerHTML = '<div class="card"><b>Nghe cả bài</b><p class="muted">Nhắm mắt hoặc không nhìn chữ, nghe hết một lượt và cố hiểu. Đã nghe: <b id="la-n">' + ds.listenAll + '</b> lượt.</p><div class="row"><button class="btn primary" id="la-play">🔊 Nghe một lượt</button><button class="btn" id="la-slow">🐢 Nghe chậm</button></div><details style="margin-top:8px"><summary>Xem chữ (nếu cần)</summary><div class="hanzi" style="font-size:20px">' + esc(text) + '</div></details></div>';
+    function play(slow) { speak(text, slow, function () { ds.listenAll++; save(); logActivity(); recheckPass(s); $('#la-n').textContent = ds.listenAll; toast('Đã nghe xong một lượt.'); }); }
+    $('#la-play').addEventListener('click', function () { play(false); }); $('#la-slow').addEventListener('click', function () { play(true); });
+    backToList(root);
   }
 
   /* ================= ÔN THẺ (toàn khoá) ================= */
@@ -677,7 +690,7 @@
     html += '<div class="card"><h3 style="margin-top:0">Hiển thị & độ khó</h3>' +
       '<label class="row"><input type="checkbox" id="hidepy" ' + (st.hidePinyin ? 'checked' : '') + '> Ẩn pinyin (chạm vào để xem) — nên bật từ buổi 6 giai đoạn 1</label>' +
       '<label class="row"><input type="checkbox" id="zhuyin" ' + (st.showZhuyin ? 'checked' : '') + '> Hiện chú âm ㄅㄆㄇㄈ (Đài Loan dùng)</label>' +
-      '<label class="row"><input type="checkbox" id="strict" ' + (st.strict ? 'checked' : '') + '> Chế độ nghiêm ngặt: phải pass buổi trước mới mở buổi sau</label>' +
+      '<label class="row"><input type="checkbox" id="strict" ' + (st.strict ? 'checked' : '') + '> Chế độ nghiêm ngặt: phải xong ngày/tuần trước mới mở ngày/tuần sau</label>' +
       '<label>Điểm nói tối thiểu để tính đạt: <span id="sp-v">' + st.speakPass + '</span></label><input type="range" id="sp" min="50" max="90" step="5" value="' + st.speakPass + '" style="width:100%">' +
       '<label>Điểm kiểm tra tối thiểu (%): <span id="qp-v">' + st.quizPass + '</span></label><input type="range" id="qp" min="60" max="100" step="10" value="' + st.quizPass + '" style="width:100%"></div>';
     html += '<div class="card"><h3 style="margin-top:0">Hồ sơ ghi âm</h3><p class="muted">Các bản ghi "Tự dùng" bạn đã lưu. Cuối mỗi tháng, nghe lại bản cũ để thấy tiến bộ.</p><div id="recs">Đang tải…</div></div>';
@@ -687,7 +700,7 @@
       '• <b>Chấm điểm nói</b> dùng nhận dạng giọng nói của Chrome: cần internet và cho phép micro. Firefox/Safari cũ không hỗ trợ.\n' +
       '• <b>Giọng đọc</b> dùng bộ đọc của hệ thống. Nếu nghe giọng đại lục hoặc không có tiếng Hoa, cài giọng "中文 (台灣)" trong cài đặt chuyển văn bản sang giọng nói của Android.\n' +
       '• Web phải mở bằng https (hoặc localhost) thì micro mới hoạt động.</div></div>';
-    html += '<p class="muted" style="text-align:center">Nội dung: ' + SESSIONS.length + ' buổi · ' + ALL_VOCAB.length + ' từ vựng · phồn thể, chuẩn Đài Loan, theo TOCFL.</p>';
+    html += '<p class="muted" style="text-align:center">Nội dung: ' + SESSIONS.length + ' tuần · ' + ALL_VOCAB.length + ' từ vựng · phồn thể, chuẩn Đài Loan, theo TOCFL.</p>';
     VIEW.innerHTML = html;
     $('#voice').addEventListener('change', function () { st.voice = this.value; save(); });
     $('#rate').addEventListener('input', function () { st.rate = +this.value; $('#rate-v').textContent = st.rate; save(); });
