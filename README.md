@@ -2,7 +2,7 @@
 
 Ứng dụng web (PWA) tự học tiếng Hoa chuẩn Đài Loan theo lộ trình TOCFL, viết riêng cho người Việt.
 Lộ trình đầy đủ (xem [ROADMAP.md](ROADMAP.md)): 140 tuần, ~490 giờ với 30 phút mỗi tối, bám giáo trình 當代中文課程; mỗi bài học 2–3 tuần.
-App chứa 44 **tuần học**, mỗi tuần 7 ngày; mỗi ngày là một danh sách nhiệm vụ cụ thể (ôn X thẻ đến hạn, học N từ mới, nhại M câu đạt ≥70 điểm, kiểm tra 10 câu ≥80%, nghe hiểu, tự dùng...) với tiến độ và nút Làm cho từng việc. Xong hết nhiệm vụ mới mở ngày sau; xong 7 ngày mới mở tuần sau. Thẻ nhớ dùng chung cho từ trong app lẫn từ bạn tự thêm từ sách.
+App chứa 46 **tuần học**, mỗi tuần 7 ngày; mỗi ngày là một danh sách nhiệm vụ cụ thể (ôn X thẻ đến hạn, học N từ mới, nhại M câu đạt ≥70 điểm, kiểm tra 10 câu ≥80%, nghe hiểu, tự dùng...) với tiến độ và nút Làm cho từng việc. Xong hết nhiệm vụ mới mở ngày sau; xong 7 ngày mới mở tuần sau. Thẻ nhớ dùng chung cho từ trong app lẫn từ bạn tự thêm từ sách.
 Có phát âm mẫu (giọng hệ thống), chấm điểm phát âm bằng nhận dạng giọng nói, thẻ nhớ lặp lại ngắt quãng, chú âm ㄅㄆㄇㄈ, âm Hán Việt cho từng từ, điều kiện pass từng buổi.
 
 ## Chạy thử trên máy tính
@@ -44,10 +44,11 @@ app/
   charmap.js            bảng ~21.000 chữ Hán → pinyin (sinh bằng pypinyin, chỉnh cách đọc Đài Loan)
   roadmap.js            lộ trình theo tuần: giai đoạn, bài, tuần, giờ, sách, buổi app tương ứng
   tips.js               mẹo cho người Việt: đối chiếu phát âm, cặp âm dễ lẫn, quy luật Hán Việt, bạn giả, từ Đài Loan, cách học, mẹo của ngày
-  data_p0.js            Giai đoạn 0: phát âm & bộ thủ (8 buổi)
-  data_p1a.js/p1b.js    Giai đoạn 1: A1 (18 buổi)
-  data_p2.js            Giai đoạn 2: A2 (12 buổi)
-  data_p3.js            Giai đoạn 3: B1 (6 buổi)
+  data_p0.js            Giai đoạn 0: phát âm & bộ thủ (8 tuần)
+  data_p1a.js/p1b.js    Giai đoạn 1: A1 (18 tuần + 2 tuần mới trong data_p1y.js)
+  data_p1x.js/p1y.js    Giai đoạn 1 mở rộng: hội thoại 2, bài đọc, luyện mẫu câu thay thế cho từng tuần
+  data_p2.js            Giai đoạn 2: A2 (12 tuần)
+  data_p3.js            Giai đoạn 3: B1 (6 tuần)
   manifest.webmanifest, sw.js, icon-*.png   PWA
 tools/
   validate.js           kiểm tra số chữ = số âm tiết, chú âm hợp lệ, id trùng
@@ -74,6 +75,8 @@ Mỗi buổi là một object trong `data_*.js`:
   radicals: [['人 / 亻', 'ren2', 'nhân', 'người', '你 他 們']],
   toneDrill: true, selfUse: 'Gợi ý khối tự dùng', milestone: true }
 ```
+
+Phần mở rộng (`EXTRA[id] = { dialog2, reading, drills }`) nằm trong data_p1x.js/data_p1y.js; mẫu câu thay thế viết dạng `['我叫{}。', 'wo3 jiao4 {}', 'Tôi tên là ___', [['阿明','a1 ming2','A Minh'], ...]]`, hai chỗ trống thì tách bằng dấu `，` ở cả chữ và pinyin.
 
 Pinyin ghi bằng số thanh (1–5), mỗi âm tiết cách nhau một dấu cách, ü viết là `v`. Số âm tiết phải bằng số chữ Hán (dấu câu không tính).
 Sau khi sửa file, tăng `CACHE` trong `sw.js` (v1 → v2) để điện thoại tải bản mới.
