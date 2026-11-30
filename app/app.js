@@ -246,7 +246,7 @@
     $('#btn-back').hidden = true;
     window.scrollTo(0, 0);
     VIEW.className = S.settings.hidePinyin ? 'hide-pinyin' : '';
-    ({ home: renderHome, session: renderSession, review: renderReview, pinyin: renderPinyin, more: renderMore })[tab](arg);
+    ({ home: renderHome, session: renderSession, review: renderReview, pinyin: renderPinyin, tips: renderTips, more: renderMore })[tab](arg);
   }
   $$('#nav button').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.tab); }); });
   $('#btn-back').addEventListener('click', function () { go('home'); });
@@ -272,6 +272,7 @@
     html += '<div style="margin-top:8px"><b>Hôm nay · Tuần ' + nxt.no + ' · ' + DAY_NAMES[cd] + ': ' + esc(spec.title) + '</b> <span class="muted">(~' + spec.mins + ' phút)</span></div>';
     spec.tasks.forEach(function (t) { html += '<div class="check" style="padding:4px 0"><div class="mark" style="font-size:18px">' + (t.done ? '✅' : '⬜') + '</div><div class="grow" style="font-size:15px">' + esc(t.label) + (t.target > 1 ? ' <span class="badge">' + t.prog + '/' + t.target + '</span>' : '') + '</div></div>'; });
     html += '<button class="btn primary block" data-open="' + nxt.id + '">▶ ' + (isPassed(nxt) ? 'Ôn lại' : 'Bắt đầu') + ' ' + DAY_NAMES[cd] + ' · ' + esc(nxt.phase.short + ' · Tuần ' + nxt.no) + '</button></div>';
+    if (window.TIPS) html += '<div class="card" style="border-left:4px solid var(--warn)">💡 <b>Mẹo hôm nay:</b> ' + esc(TIPS.daily[(new Date().getDate() + nxt.index) % TIPS.daily.length]) + ' <button class="btn sm" data-go="tips" style="margin-left:6px">Xem tất cả mẹo</button></div>';
     /* Tổng quan lộ trình thật */
     html += '<details class="card" open><summary>Lộ trình đầy đủ: ' + totalWeeks + ' tuần · ~' + totalHours + ' giờ (30 phút/tối)</summary>' +
       '<p class="muted">Một bài của giáo trình học trong 2–3 tuần. Mỗi tuần trong app có 7 ngày với nhiệm vụ cụ thể (ôn thẻ, học từ mới, nhại, kiểm tra). Bài có sách 當代中文課程 thì học thêm hội thoại 2 và bài tập vào ngày 3–4. Số giờ tính cho người đang sống ở Đài Loan; học ở Việt Nam cần gấp rưỡi đến gấp đôi.</p>' +
@@ -331,6 +332,7 @@
       else { var nx = SESSIONS[s.index + 1]; html += nx ? '<button class="btn primary block" data-open-next="' + nx.id + '" style="margin-top:10px">🎉 Tuần hoàn thành · Sang tuần ' + nx.no + ': ' + esc(nx.title) + ' →</button>' : '<p>🏆 Bạn đã đi hết nội dung trong app. Tiếp tục ôn thẻ mỗi ngày và theo lộ trình với sách.</p>'; }
     }
     html += '</div>';
+    if (window.TIPS) { var tipIdx = (s.index * 7 + dayNow) % TIPS.daily.length; html += '<div class="card" style="border-left:4px solid var(--warn)">💡 <b>Mẹo hôm nay:</b> ' + esc(TIPS.daily[tipIdx]) + ' <span class="muted">(xem thêm ở tab Mẹo)</span></div>'; }
     var u = UNIT_OF[s.id];
     if (u) html += '<details class="card"><summary>' + esc(u.t) + (u.book ? ' · ' + esc(u.book) : '') + '</summary><p class="muted">Tuần này trong app gồm 7 ngày như thanh trên. ' + (u.extra ? esc(u.extra) : 'Nếu có sách 當代中文課程, học thêm hội thoại 2 và bài tập của bài tương ứng vào ngày 3–4, thêm từ mới vào "Thẻ của tôi".') + '</p></details>';
     html += '<div id="step"></div>';
@@ -675,6 +677,55 @@
         onResult: function (alts) { var best = null; alts.forEach(function (a) { var r = P.score({ hanzi: text, pinyin: pin }, a, CHARMAP); if (!best || r.score > best.score) best = r; }); showScore(res, it, best); logActivity(); b.disabled = false; },
         onError: function (m) { res.innerHTML = '<p class="listen-status">' + esc(m) + '</p>'; b.disabled = false; }, onEnd: function () { b.disabled = false; } });
     });
+  }
+
+  /* ================= MẸO CHO NGƯỜI VIỆT ================= */
+  function renderTips() {
+    setTitle('Mẹo cho người Việt');
+    var T = window.TIPS; if (!T) { VIEW.innerHTML = '<div class="card">Chưa có dữ liệu mẹo.</div>'; return; }
+    var html = '<div class="card"><b>Mẹo phát âm và học tập dành riêng cho người Việt</b><p class="muted">Đọc mỗi phần một lần, rồi quay lại khi gặp lỗi. Bấm vào chữ Hán có loa để nghe.</p>' +
+      '<div class="row">' + ['pron:Phát âm', 'pairs:Nghe phân biệt', 'hv:Hán Việt', 'tw:Đài Loan', 'study:Cách học'].map(function (x) { var p = x.split(':'); return '<button class="btn sm" data-jump="tp-' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div></div>';
+    /* 1. Phát âm */
+    html += '<h2 id="tp-pron">1 · Phát âm: đối chiếu với tiếng Việt</h2>';
+    T.pron.forEach(function (sec) {
+      html += '<details class="card" open><summary>' + esc(sec.t) + '</summary><table class="pt">';
+      sec.rows.forEach(function (r) { html += '<tr><td style="white-space:nowrap"><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '<div class="hanzi" style="font-size:18px;margin-top:4px">' + r[2].split(' · ').map(function (ex) { var h = (ex.match(/[㐀-鿿]+/) || [''])[0]; return h ? '<span data-say="' + esc(h) + '" style="cursor:pointer;border-bottom:1px dotted var(--primary)">' + esc(ex) + '</span>' : esc(ex); }).join(' · ') + '</div></td></tr>'; });
+      html += '</table></details>';
+    });
+    /* 2. Nghe phân biệt */
+    html += '<h2 id="tp-pairs">2 · Nghe phân biệt cặp âm dễ lẫn</h2><div class="card"><p class="muted">Máy đọc một trong hai chữ, bạn chọn chữ nghe được. Làm 10 lần, mục tiêu ≥ 8/10. Lặp lại hằng ngày trong tháng đầu.</p><button class="btn primary block" id="pair-start">▶ Bắt đầu 10 câu</button><div id="pair-area"></div>' +
+      '<details style="margin-top:8px"><summary>Danh sách cặp (bấm để nghe)</summary>' + T.pairs.map(function (p) { return '<div class="item row"><span class="hanzi" style="font-size:22px" data-say="' + esc(p[0]) + '">' + esc(p[0]) + ' <span class="pinyin">' + esc(p[1]) + '</span></span><span class="muted">/</span><span class="hanzi" style="font-size:22px" data-say="' + esc(p[2]) + '">' + esc(p[2]) + ' <span class="pinyin">' + esc(p[3]) + '</span></span><span class="muted grow">' + esc(p[4]) + '</span></div>'; }).join('') + '</details></div>';
+    /* 3. Hán Việt */
+    html += '<h2 id="tp-hv">3 · Hán Việt → pinyin: quy luật gần đúng</h2><div class="card"><p>' + esc(T.hanviet.intro) + '</p>';
+    html += '<h3>Phụ âm đầu</h3><table class="pt"><tr><th>Hán Việt</th><th>Pinyin</th><th>Ví dụ</th></tr>' + T.hanviet.initials.map(function (r) { return '<tr><td><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>'; }).join('') + '</table>';
+    html += '<h3>Vần và âm cuối</h3><table class="pt"><tr><th>Hán Việt</th><th>Pinyin</th><th>Ví dụ</th></tr>' + T.hanviet.finals.map(function (r) { return '<tr><td><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>'; }).join('') + '</table>';
+    html += '<h3>Dấu Hán Việt → thanh điệu</h3><table class="pt"><tr><th>Dấu HV</th><th>Thanh</th><th>Ví dụ</th></tr>' + T.hanviet.tones.map(function (r) { return '<tr><td><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>'; }).join('') + '</table>';
+    html += '<h3>"Bạn giả" Hán Việt: nghĩa đã đổi</h3><table class="pt">' + T.hanviet.falseFriends.map(function (r) { return '<tr><td style="white-space:nowrap"><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table></div>';
+    /* 4. Đài Loan */
+    html += '<h2 id="tp-tw">4 · Tiếng Hoa Đài Loan khác đại lục</h2><div class="card"><p>' + esc(T.taiwan.intro) + '</p><table class="pt"><tr><th>Nghĩa</th><th>Đài Loan</th><th>Đại lục</th></tr>' + T.taiwan.words.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td><b>' + esc(r[1]) + '</b></td><td class="muted">' + esc(r[2]) + '</td></tr>'; }).join('') + '</table><h3>Ứng xử</h3><ul>' + T.taiwan.manners.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>';
+    /* 5. Cách học */
+    html += '<h2 id="tp-study">5 · Cách học hiệu quả</h2>';
+    T.study.forEach(function (x) { html += '<div class="card"><h3 style="margin-top:0">' + esc(x.t) + '</h3><div class="theory">' + esc(x.b) + '</div></div>'; });
+    VIEW.innerHTML = html;
+    $$('[data-jump]', VIEW).forEach(function (b) { b.addEventListener('click', function () { var el = $('#' + b.dataset.jump); if (el) window.scrollTo(0, el.offsetTop - 60); }); });
+    $('#pair-start').addEventListener('click', function () { runPairDrill($('#pair-area')); });
+  }
+  function runPairDrill(root) {
+    var T = window.TIPS, qs = pick(T.pairs, 10), i = 0, correct = 0;
+    function show() {
+      if (i >= qs.length) { root.innerHTML = '<div class="card ' + (correct >= 8 ? 'ok' : '') + '"><div class="score ' + (correct >= 8 ? 'good' : 'low') + '">' + correct + '/10</div><p>' + (correct >= 8 ? '✅ Tai bạn phân biệt tốt.' : 'Chưa đạt 8/10. Nghe lại các cặp sai bằng nút loa rồi thử lại.') + '</p><button class="btn block" id="pair-again">Làm lại</button></div>'; $('#pair-again').addEventListener('click', function () { runPairDrill(root); }); logActivity(); return; }
+      var p = qs[i], side = Math.random() < 0.5 ? 0 : 2, target = p[side];
+      root.innerHTML = '<div class="card"><div class="muted">Câu ' + (i + 1) + '/10 · ' + esc(p[4]) + '</div><button class="btn primary" data-say="' + esc(target) + '">🔊 Nghe lại</button><p class="muted">Bạn nghe thấy chữ nào?</p><div class="options" style="grid-template-columns:1fr 1fr"><button data-side="0" style="text-align:center"><span class="hanzi">' + esc(p[0]) + '</span><br><span class="pinyin show">' + esc(p[1]) + '</span></button><button data-side="2" style="text-align:center"><span class="hanzi">' + esc(p[2]) + '</span><br><span class="pinyin show">' + esc(p[3]) + '</span></button></div></div>';
+      speak(target);
+      var answered = false;
+      $$('[data-side]', root).forEach(function (b) { b.addEventListener('click', function () {
+        if (answered) return; answered = true; var ok = +b.dataset.side === side; if (ok) correct++;
+        b.classList.add(ok ? 'correct' : 'wrong'); $('[data-side="' + side + '"]', root).classList.add('correct');
+        var fb = document.createElement('div'); fb.className = 'card'; fb.innerHTML = '<p>' + (ok ? '✅ Đúng.' : '❌ Máy đọc: ' + esc(target)) + ' Nghe lại cả hai: <button class="btn sm" data-say="' + esc(p[0]) + '">' + esc(p[0]) + '</button> <button class="btn sm" data-say="' + esc(p[2]) + '">' + esc(p[2]) + '</button></p><button class="btn primary block" id="pair-next">Tiếp</button>';
+        root.appendChild(fb); $('#pair-next').addEventListener('click', function () { i++; show(); });
+      }); });
+    }
+    show();
   }
 
   /* ================= THÊM: cài đặt, hồ sơ, hướng dẫn ================= */

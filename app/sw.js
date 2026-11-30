@@ -1,6 +1,6 @@
 /* Service worker: cache toàn bộ app để dùng offline (trừ nhận dạng giọng nói cần mạng) */
-var CACHE = 'twlearn-v3';
-var FILES = ['./', './index.html', './style.css', './app.js', './pinyin.js', './charmap.js', './roadmap.js',
+var CACHE = 'twlearn-v4';
+var FILES = ['./', './index.html', './style.css', './app.js', './pinyin.js', './charmap.js', './roadmap.js', './tips.js',
   './data_p0.js', './data_p1a.js', './data_p1b.js', './data_p2.js', './data_p3.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', function (e) {
