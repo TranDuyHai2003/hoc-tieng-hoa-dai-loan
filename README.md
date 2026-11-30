@@ -1,0 +1,78 @@
+# Học tiếng Hoa Đài Loan (phồn thể) cho người Việt
+
+Ứng dụng web (PWA) tự học tiếng Hoa chuẩn Đài Loan theo lộ trình TOCFL, viết riêng cho người Việt.
+Lộ trình đầy đủ (xem [ROADMAP.md](ROADMAP.md)): 140 tuần, ~490 giờ với 30 phút mỗi tối, bám giáo trình 當代中文課程; mỗi bài học 2–3 tuần.
+App chứa 44 buổi **mở đầu bài** (4 khối cố định: ôn thẻ → học mới → nghe & nhại → tự dùng, rồi kiểm tra), kế hoạch tuần cho từng bài, và hệ thống thẻ nhớ dùng chung cho từ trong app lẫn từ bạn tự thêm từ sách.
+Có phát âm mẫu (giọng hệ thống), chấm điểm phát âm bằng nhận dạng giọng nói, thẻ nhớ lặp lại ngắt quãng, chú âm ㄅㄆㄇㄈ, âm Hán Việt cho từng từ, điều kiện pass từng buổi.
+
+## Chạy thử trên máy tính
+
+```bash
+cd app
+python3 -m http.server 8080
+# mở http://localhost:8080 bằng Chrome
+```
+
+## Đưa lên điện thoại Android (khuyên dùng)
+
+Micro và cài đặt app chỉ hoạt động qua **https** (hoặc localhost). Cách đơn giản nhất là đưa thư mục `app/` lên GitHub Pages:
+
+1. Tạo repo trên GitHub, đẩy nội dung thư mục `app/` lên nhánh `main`.
+2. Settings → Pages → Source: `main` / root → Save. Sau 1–2 phút có địa chỉ `https://<user>.github.io/<repo>/`.
+3. Trên điện thoại mở địa chỉ đó bằng **Chrome** → menu ⋮ → **Thêm vào màn hình chính** (hoặc "Cài đặt ứng dụng").
+4. Lần đầu bấm 🎤 Chrome sẽ xin quyền micro: chọn Cho phép.
+
+Nếu muốn nhúng vào app Android WebView riêng: nhận dạng giọng nói (Web Speech API) **không** có trong WebView thường. Hãy dùng Chrome Custom Tabs / TWA (Trusted Web Activity) để giữ nguyên tính năng, hoặc tự bắc cầu SpeechRecognizer của Android.
+
+## Yêu cầu để mọi tính năng hoạt động
+
+| Tính năng | Cần gì |
+|---|---|
+| Nghe phát âm | Giọng tiếng Hoa trong máy. Android: cài giọng "中文 (台灣)" cho Google Text-to-speech |
+| Chấm điểm nói | Chrome + internet (nhận dạng giọng nói Google, tiếng Hoa Đài Loan) + cho phép micro |
+| Ghi âm, nghe lại | Cho phép micro |
+| Dùng offline | Mở app ít nhất một lần qua https để service worker cache |
+
+## Cấu trúc
+
+```
+app/
+  index.html            giao diện
+  style.css
+  app.js                logic: lộ trình, buổi học, chấm điểm, thẻ nhớ SRS, kiểm tra, cài đặt
+  pinyin.js             chuyển pinyin số → dấu thanh, → chú âm; thuật toán chấm điểm
+  charmap.js            bảng ~21.000 chữ Hán → pinyin (sinh bằng pypinyin, chỉnh cách đọc Đài Loan)
+  roadmap.js            lộ trình theo tuần: giai đoạn, bài, tuần, giờ, sách, buổi app tương ứng
+  data_p0.js            Giai đoạn 0: phát âm & bộ thủ (8 buổi)
+  data_p1a.js/p1b.js    Giai đoạn 1: A1 (18 buổi)
+  data_p2.js            Giai đoạn 2: A2 (12 buổi)
+  data_p3.js            Giai đoạn 3: B1 (6 buổi)
+  manifest.webmanifest, sw.js, icon-*.png   PWA
+tools/
+  validate.js           kiểm tra số chữ = số âm tiết, chú âm hợp lệ, id trùng
+  check_pinyin.py       đối chiếu pinyin với pypinyin (có danh sách ngoại lệ Đài Loan)
+```
+
+Kiểm tra dữ liệu sau khi sửa nội dung:
+
+```bash
+node tools/validate.js && python3 tools/check_pinyin.py   # cần pip install pypinyin
+```
+
+## Thêm / sửa bài
+
+Mỗi buổi là một object trong `data_*.js`:
+
+```js
+{ id: 'p1s19', title: '...', mins: 30, goal: '...', focus: '...',
+  theory: [{ t: 'Tiêu đề', b: 'Nội dung\nxuống dòng được' }],
+  vocab: [['漢字', 'han4 zi4', 'nghĩa', 'Hán Việt', 'ghi chú (tuỳ chọn)']],
+  sentences: [['我是學生。', 'wo3 shi4 xue2 sheng1', 'Tôi là học sinh.', 'ghi chú']],
+  dialog: [['A', '你好！', 'ni3 hao3', 'Chào!']],
+  reading: { title: '...', text: [['...', 'pinyin', 'dịch']] },
+  radicals: [['人 / 亻', 'ren2', 'nhân', 'người', '你 他 們']],
+  toneDrill: true, selfUse: 'Gợi ý khối tự dùng', milestone: true }
+```
+
+Pinyin ghi bằng số thanh (1–5), mỗi âm tiết cách nhau một dấu cách, ü viết là `v`. Số âm tiết phải bằng số chữ Hán (dấu câu không tính).
+Sau khi sửa file, tăng `CACHE` trong `sw.js` (v1 → v2) để điện thoại tải bản mới.
