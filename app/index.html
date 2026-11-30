@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Học tiếng Hoa ĐL">
+<title>Học tiếng Hoa Đài Loan</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="topbar">
+  <button id="btn-back" class="icon-btn" hidden aria-label="Quay lại">‹</button>
+  <h1 id="title">Học tiếng Hoa Đài Loan</h1>
+  <span id="streak" title="Chuỗi ngày học liên tiếp"></span>
+</header>
+
+<main id="view"></main>
+
+<nav id="nav">
+  <button data-tab="home"><span>🗺️</span>Lộ trình</button>
+  <button data-tab="session"><span>📖</span>Buổi học</button>
+  <button data-tab="review"><span>🃏</span>Ôn thẻ</button>
+  <button data-tab="pinyin"><span>🔤</span>Luyện âm</button>
+  <button data-tab="more"><span>⚙️</span>Thêm</button>
+</nav>
+
+<div id="toast" hidden></div>
+
+<script src="pinyin.js"></script>
+<script src="charmap.js"></script>
+<script src="roadmap.js"></script>
+<script src="data_p0.js"></script>
+<script src="data_p1a.js"></script>
+<script src="data_p1b.js"></script>
+<script src="data_p2.js"></script>
+<script src="data_p3.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

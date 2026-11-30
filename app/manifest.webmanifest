@@ -1,0 +1,16 @@
+{
+  "name": "Học tiếng Hoa Đài Loan cho người Việt",
+  "short_name": "Tiếng Hoa ĐL",
+  "description": "Lộ trình học tiếng Hoa phồn thể (Đài Loan) theo TOCFL: phát âm, chấm điểm nói, thẻ nhớ, kiểm tra từng buổi.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f7fb",
+  "theme_color": "#1d4ed8",
+  "lang": "vi",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
