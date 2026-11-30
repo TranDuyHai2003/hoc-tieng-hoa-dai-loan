@@ -31,10 +31,10 @@ window.PLAN = {
         { t: 'Bài 7 · Giờ giấc, sinh hoạt hằng ngày', book: '當代1 第七課', weeks: 2, s: ['p1s6', 'p1s7'] },
         { t: 'Bài 8 · Đi lại, phương tiện', book: '當代1 第八課', weeks: 2, s: ['p1s11'] },
         { t: 'Bài 9 · Nghỉ lễ, hẹn hò, kế hoạch', book: '當代1 第九課', weeks: 2, s: ['p1s15'] },
-        { t: 'Bài 10 · Trái cây, so sánh (比, 一樣, 最)', book: '當代1 第十課', weeks: 2, s: [], note: 'Buổi app sắp có. Ngữ pháp so sánh đã có ở Giai đoạn 2 bài 7.' },
+        { t: 'Bài 10 · Trái cây, so sánh (比, 一樣, 最)', book: '當代1 第十課', weeks: 2, s: ['p1s19'] },
         { t: 'Bài 11 · Thuê nhà', book: '當代1 第十一課', weeks: 2, s: ['p1s16'] },
         { t: 'Bài 12 · Học bao lâu, kinh nghiệm (了, 過)', book: '當代1 第十二課', weeks: 2, s: ['p1s17'] },
-        { t: 'Bài 13 · Sinh nhật, chúc mừng, tặng quà', book: '當代1 第十三課', weeks: 2, s: [], note: 'Buổi app sắp có.' },
+        { t: 'Bài 13 · Sinh nhật, chúc mừng, tặng quà', book: '當代1 第十三課', weeks: 2, s: ['p1s20'] },
         { t: 'Bài 14 · Thời tiết', book: '當代1 第十四課', weeks: 2, s: ['p1s13'] },
         { t: 'Bài 15 · Ốm đau, khám bệnh', book: '當代1 第十五課', weeks: 2, s: ['p1s14'] },
         { t: 'Ôn tổng · Tự giới thiệu 1 phút, thi thử Band A', weeks: 2, s: ['p1s18'] }

@@ -30,6 +30,7 @@
   /* ---------- Danh sách buổi phẳng ---------- */
   var SESSIONS = []; var SESSION_BY_ID = {};
   COURSE.forEach(function (ph) { ph.sessions.forEach(function (s, i) { s.phase = ph; s.index = SESSIONS.length; s.no = i + 1; SESSIONS.push(s); SESSION_BY_ID[s.id] = s; }); });
+  Object.keys(window.EXTRA || {}).forEach(function (id) { var s = SESSION_BY_ID[id], e = EXTRA[id]; if (!s) return; if (e.dialog2) s.dialog2 = e.dialog2; if (e.reading && !s.reading) s.reading = e.reading; if (e.drills) s.drills = e.drills; });
 
   /* ---------- Trạng thái lưu trong localStorage ---------- */
   var KEY = 'twlearn_v1';
@@ -196,6 +197,8 @@
     var vocab = (s.vocab || []).map(function (x, i) { return { key: 'v' + i, hanzi: x[0], pinyin: x[1], vi: x[2], hv: x[3], note: x[4] }; });
     var half = Math.ceil(vocab.length / 2);
     if (kind === 'dlg' || kind === 'all') (s.dialog || []).forEach(function (d, i) { items.push({ key: 'd' + i, hanzi: d[1], pinyin: d[2], vi: d[3], who: d[0] }); });
+    if (kind === 'dlg2' || kind === 'all') (s.dialog2 || []).forEach(function (d, i) { items.push({ key: 'e' + i, hanzi: d[1], pinyin: d[2], vi: d[3], who: d[0] }); });
+    if (kind === 'drill' || kind === 'all') (s.drills || []).forEach(function (d, i) { d[3].forEach(function (slot, k) { var parts = slot[0].split('，'), pp = slot[1].split('，'), h = d[0], p = d[1], vi = d[2]; parts.forEach(function (x, j) { h = h.replace('{}', x); p = p.replace('{}', (pp[j] || '').trim()); vi = vi.replace('___', slot[2].split(', ')[j] || slot[2]); }); items.push({ key: 'x' + i + '_' + k, hanzi: h, pinyin: p, vi: vi, note: 'Mẫu: ' + d[0] + ' (' + d[2] + ')' }); }); });
     if (kind === 'sent' || kind === 'all') (s.sentences || []).forEach(function (x, i) { items.push({ key: 's' + i, hanzi: x[0], pinyin: x[1], vi: x[2], note: x[3] }); });
     if (kind === 'read' || kind === 'all') (s.reading ? s.reading.text : []).forEach(function (x, i) { items.push({ key: 'r' + i, hanzi: x[0], pinyin: x[1], vi: x[2] }); });
     if (kind === 'vocA') items = vocab.slice(0, half);
@@ -217,13 +220,15 @@
     else if (d === 2) { title = 'Từ mới phần 2 và hội thoại'; mins = 30; review(); T.push({ id: 'seen', label: 'Nghe hết từ vựng phần 2' + (s.dialog ? ' và hội thoại' : s.reading ? ' và bài đọc' : ''), prog: ds.seen ? 1 : 0, target: 1, block: 'learn', arg: { part: 'B' } }); learn('B');
       if (!speak('dlg', 'Nghe & nhại {n} câu hội thoại, ≥{p} điểm cho ít nhất {t} câu', 0.6, sp)) if (!speak('read', 'Nghe & nhại {n} câu bài đọc, ≥{p} điểm cho ít nhất {t} câu', 0.6, sp)) speak('voc', 'Đọc {n} từ vựng, chấm ≥{p} cho ít nhất {t} từ', 0.6, sp);
       if (s.dialog) T.push({ id: 'shadow', label: 'Nhại cả hội thoại 1 lượt (máy đọc, bạn nhại trong chỗ nghỉ)', prog: Math.min(1, ds.shadow), target: 1, block: 'speak', arg: { kind: 'dlg', min: sp, target: 0 } }); }
-    else if (d === 3) { title = 'Ngữ pháp và nói'; mins = 25; review(); quiz('vocab', 10, 'Kiểm tra 10 câu từ vựng, đạt ≥ ' + qp + '%', 'quiz', qp); speak('all', 'Chấm điểm ≥{p} cho {t} câu bất kỳ trong bài', 0, 80, 3); if (s.toneDrill) T.push({ id: 'tone', label: 'Nghe đoán thanh điệu 10 lần, đúng ≥ 70% (cao nhất: ' + (ds.tone || 0) + '%)', prog: (ds.tone || 0) >= 70 ? 1 : 0, target: 1, block: 'tone', arg: {} }); }
-    else if (d === 4) { title = 'Nghe hiểu và đọc'; mins = 25; review(); quiz('listen', 10, 'Nghe hiểu 10 câu (nghe rồi chọn nghĩa), đạt ≥ ' + qp + '%', 'listen', qp);
-      if (!speak('read', 'Đọc to {n} câu bài đọc, ≥{p} điểm cho ít nhất {t} câu', 0.6, sp)) speak('voc', 'Đọc lại {n} từ vựng, ≥{p} điểm cho ít nhất {t} từ', 0.6, sp);
+    else if (d === 3) { title = 'Ngữ pháp và mẫu câu'; mins = 25; review(); quiz('vocab', 10, 'Kiểm tra 10 câu từ vựng, đạt ≥ ' + qp + '%', 'quiz', qp); if (!speak('drill', 'Luyện mẫu câu thay thế: đọc {n} câu, ≥{p} điểm cho ít nhất {t} câu', 0.6, sp)) speak('all', 'Chấm điểm ≥{p} cho {t} câu bất kỳ trong bài', 0, 80, 3); if (s.toneDrill) T.push({ id: 'tone', label: 'Nghe đoán thanh điệu 10 lần, đúng ≥ 70% (cao nhất: ' + (ds.tone || 0) + '%)', prog: (ds.tone || 0) >= 70 ? 1 : 0, target: 1, block: 'tone', arg: {} }); }
+    else if (d === 4) { title = 'Nghe hiểu và đọc'; mins = 25; review();
+      if (s.dialog2 || s.reading) T.push({ id: 'seen2', label: 'Nghe hết ' + (s.dialog2 ? 'hội thoại 2' : '') + (s.dialog2 && s.reading ? ' và ' : '') + (s.reading ? 'bài đọc' : '') + ' (nghe trước, đọc chữ sau)', prog: ds.seen ? 1 : 0, target: 1, block: 'learn', arg: { part: 'C' } });
+      quiz('listen', 10, 'Nghe hiểu 10 câu (nghe rồi chọn nghĩa), đạt ≥ ' + qp + '%', 'listen', qp);
+      if (!speak('dlg2', 'Nghe & nhại {n} câu hội thoại 2, ≥{p} điểm cho ít nhất {t} câu', 0.6, sp)) if (!speak('read', 'Đọc to {n} câu bài đọc, ≥{p} điểm cho ít nhất {t} câu', 0.6, sp)) speak('voc', 'Đọc lại {n} từ vựng, ≥{p} điểm cho ít nhất {t} từ', 0.6, sp);
       if (s.radicals) quiz('rad', 10, 'Kiểm tra 10 bộ thủ, đạt ≥ ' + qp + '%', 'rad', qp); }
     else if (d === 5) { title = 'Tổng kết tuần'; mins = 30; review(); quiz('final', 15, 'Kiểm tra tổng hợp 15 câu, đạt ≥ ' + qp + '%', 'quiz', qp); speak('sent', 'Đọc lại {n} mẫu câu, ≥{p} điểm cho ít nhất {t} câu', 0.8, sp); T.push({ id: 'self', label: 'Tự dùng: ghi âm 1 phút theo đề bài tuần này', prog: ds.self ? 1 : 0, target: 1, block: 'self', arg: { short: false } }); }
-    else if (d === 6) { title = 'Thứ 7 · Ôn cả tuần'; mins = 20; review(); T.push({ id: 'weak', label: 'Ôn lại toàn bộ ' + cardsOf(s).length + ' thẻ của tuần + 15 thẻ hay quên nhất', prog: ds.weak ? 1 : 0, target: 1, block: 'cards', arg: { mode: 'weak' } }); speak('all', 'Đọc to lại, chấm ≥{p} cho {t} câu bất kỳ', 0, sp, 5); T.push({ id: 'listenAll', label: 'Nghe cả hội thoại / bài đọc 1 lượt không nhìn chữ', prog: Math.min(1, ds.listenAll), target: 1, block: 'listenAll', arg: {} }); }
-    else { title = 'Chủ nhật · Nhẹ nhàng'; mins = 5; review(); T.push({ id: 'listenAll', label: 'Nghe cả bài 2 lượt cho quen tai (không cần nhìn chữ)', prog: Math.min(2, ds.listenAll), target: 2, block: 'listenAll', arg: {} }); }
+    else if (d === 6) { title = 'Ôn cả tuần'; mins = 20; review(); T.push({ id: 'weak', label: 'Ôn lại toàn bộ ' + cardsOf(s).length + ' thẻ của tuần + 15 thẻ hay quên nhất', prog: ds.weak ? 1 : 0, target: 1, block: 'cards', arg: { mode: 'weak' } }); speak('all', 'Đọc to lại, chấm ≥{p} cho {t} câu bất kỳ', 0, sp, 5); T.push({ id: 'listenAll', label: 'Nghe cả hội thoại / bài đọc 1 lượt không nhìn chữ', prog: Math.min(1, ds.listenAll), target: 1, block: 'listenAll', arg: {} }); }
+    else { title = 'Nhẹ nhàng, 5 phút'; mins = 5; review(); T.push({ id: 'listenAll', label: 'Nghe cả bài 2 lượt cho quen tai (không cần nhìn chữ)', prog: Math.min(2, ds.listenAll), target: 2, block: 'listenAll', arg: {} }); }
     T.forEach(function (t) { t.done = t.prog >= t.target; });
     return { d: d, title: title, mins: mins, tasks: T, done: T.every(function (t) { return t.done; }) };
   }
@@ -388,6 +393,15 @@
   /* ---- Khối học mới: lý thuyết + từ vựng (một phần) + câu/hội thoại/bài đọc ---- */
   function blockLearn(s, root, arg) {
     var ds = dayState(s, dayNow), part = arg.part || 'A';
+    if (part === 'C') {
+      var hc = '<div class="card"><b>Hội thoại 2 và bài đọc</b><p class="muted">Bấm "Nghe cả đoạn" và nghe 1 lượt KHÔNG nhìn chữ, đoán ý. Sau đó mở từng câu, nghe lại và đọc theo.</p></div>';
+      var d2 = itemsOf(s, 'dlg2'), rd = itemsOf(s, 'read');
+      if (d2.length) { hc += '<div class="card dialog"><h3 style="margin-top:0">Hội thoại 2</h3><div class="row"><button class="btn sm" data-say="' + esc(s.dialog2.map(function (d) { return d[1]; }).join('。')) + '">🔊 Nghe cả đoạn</button></div>'; d2.forEach(function (x) { hc += '<div class="item row"><div class="grow"><div class="who">' + esc(x.who) + '</div><div class="hanzi" style="font-size:23px">' + esc(x.hanzi) + '</div>' + pinyinHtml(x.pinyin) + '<div class="meaning">' + esc(x.vi) + '</div></div><div>' + speakerBtns(x.hanzi) + '</div></div>'; }); hc += '</div>'; }
+      if (rd.length) { hc += '<div class="card"><h3 style="margin-top:0">Bài đọc: ' + esc(s.reading.title) + '</h3><div class="row"><button class="btn sm" data-say="' + esc(s.reading.text.map(function (d) { return d[0]; }).join('')) + '">🔊 Nghe cả bài</button></div>'; rd.forEach(function (x) { hc += '<div class="item row"><div class="grow"><div class="hanzi" style="font-size:22px">' + esc(x.hanzi) + '</div>' + pinyinHtml(x.pinyin) + '<div class="meaning">' + esc(x.vi) + '</div></div><div>' + speakerBtns(x.hanzi) + '</div></div>'; }); hc += '</div>'; }
+      hc += '<div class="card">' + (ds.seen ? '<p>✅ Đã xác nhận nghe xong.</p>' : '<button class="btn ok block" id="seen">✓ Tôi đã nghe và đọc hết phần này</button>') + '</div>';
+      root.innerHTML = hc; var bc = $('#seen'); if (bc) bc.addEventListener('click', function () { ds.seen = true; save(); logActivity(); recheckPass(s); renderSession(dayNow); });
+      backToList(root); return;
+    }
     var html = '<div class="card"><b>Học mới · phần ' + (part === 'A' ? '1' : '2') + '</b><p><b>Mục tiêu tuần:</b> ' + esc(s.goal) + '</p><p><b>Phát âm trọng tâm:</b> ' + esc(s.focus) + '</p></div>';
     if (part === 'A') (s.theory || []).forEach(function (t) { html += '<div class="card"><h3 style="margin-top:0">' + esc(t.t) + '</h3><div class="theory">' + esc(t.b) + '</div></div>'; });
     else html += '<details class="card"><summary>Xem lại lý thuyết</summary>' + (s.theory || []).map(function (t) { return '<h3>' + esc(t.t) + '</h3><div class="theory">' + esc(t.b) + '</div>'; }).join('') + '</details>';
@@ -419,7 +433,7 @@
   function blockSpeak(s, root, arg) {
     var ds = dayState(s, dayNow), items = itemsOf(s, arg.kind || 'all'), min = arg.min || S.settings.speakPass;
     var ok = speakCount(ds, items, min);
-    var html = '<div class="card"><b>Nghe & nhại, chấm điểm</b><p class="muted">Với mỗi câu: 🔊 nghe → nhại ngay, bắt chước cả ngữ điệu → 🎤 chấm điểm và đọc to khi thấy "Đang nghe". ' + (arg.target ? 'Mục tiêu hôm nay: <b>' + arg.target + '</b> mục đạt ≥ ' + min + ' điểm. Hiện có: <b id="sp-ok">' + ok + '</b>.' : '') + '</p>' +
+    var html = '<div class="card"><b>' + (arg.kind === 'drill' ? 'Luyện mẫu câu thay thế' : 'Nghe & nhại, chấm điểm') + '</b>' + (arg.kind === 'drill' ? '<p class="muted">Cùng một mẫu câu, thay phần gạch dưới bằng từ khác. Đọc trôi chảy cả câu rồi chấm điểm; đây là cách nhanh nhất để mẫu câu "vào miệng".</p>' : '') + '<p class="muted">Với mỗi câu: 🔊 nghe → nhại ngay, bắt chước cả ngữ điệu → 🎤 chấm điểm và đọc to khi thấy "Đang nghe". ' + (arg.target ? 'Mục tiêu hôm nay: <b>' + arg.target + '</b> mục đạt ≥ ' + min + ' điểm. Hiện có: <b id="sp-ok">' + ok + '</b>.' : '') + '</p>' +
       (srOk() ? '' : '<p class="listen-status">Trình duyệt này không có nhận dạng giọng nói. Hãy dùng Chrome. Tạm thời tự đánh giá bằng nút "Tôi đã đọc theo được".</p>') +
       (s.dialog && (arg.kind === 'dlg' || arg.kind === 'all') ? '<button class="btn sm" id="shadow">▶ Nhại cả hội thoại (máy đọc từng câu, bạn nhại trong chỗ nghỉ) · đã làm ' + ds.shadow + ' lượt</button>' : '') + '</div>';
     items.forEach(function (it) {
