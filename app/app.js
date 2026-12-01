@@ -210,10 +210,14 @@
     var chars = P.hanChars(word), hvs = (hv || '').trim().split(/\s+/);
     if (hvs.length !== chars.length) hvs = [];
     if (!chars.length) return '<p class="muted">Không có chữ Hán để phân tích.</p>';
+    /* đọc theo đúng ngữ cảnh của từ (便 trong 便宜 là pián) */
+    var ent = ALL_VOCAB.filter(function (v) { return v.h.split(/[\s\/(]/)[0] === word; })[0], syl = ent ? P.split(ent.p) : [];
+    if (syl.length !== chars.length) syl = [];
     var html = '<p class="muted" style="margin:0 0 4px">Bộ thủ gợi <b>nghĩa</b>; phần tô vàng 🔊 gợi <b>âm</b> (chữ hình thanh). Nhớ chữ như ghép hình, không nhớ từng nét.</p>';
     chars.forEach(function (ch, i) {
-      var inf = charInfo(ch);
-      html += '<div class="cp-char"><div class="row"><div class="hanzi big" style="min-width:52px;text-align:center">' + esc(ch) + '</div><div class="grow"><div class="pinyin show">' + esc(P.marks((inf && inf.py) || CHARMAP[ch] || '')) + '</div>' + (hvs[i] ? '<div class="hv">Hán Việt: ' + esc(hvs[i]) + '</div>' : '') + '</div><button class="btn sm" data-strokes="' + esc(ch) + '">✍️ Thứ tự nét</button></div>';
+      var inf = charInfo(ch), py = syl[i] || CHAR_PY[ch] || (inf && inf.py) || CHARMAP[ch] || '', hvc = (hvs[i] && !/[\/()]/.test(hvs[i]) ? hvs[i].toLowerCase() : '') || CHAR_HV[ch] || '', rule = hvRule(hvc, py);
+      html += '<div class="cp-char"><div class="row"><div class="hanzi big" style="min-width:52px;text-align:center">' + esc(ch) + '</div><div class="grow"><div class="pinyin show">' + esc(P.marks(py)) + '</div>' + (hvc ? '<div class="hv">Hán Việt: ' + esc(hvc) + '</div>' : '') + '</div><button class="btn sm" data-strokes="' + esc(ch) + '">✍️ Thứ tự nét</button></div>' +
+        (rule ? '<div class="note">📏 Quy luật Hán Việt: ' + esc(rule) + '</div>' : '');
       if (inf) {
         if (inf.rad) html += '<div><b>Bộ thủ:</b> <span class="comp"><span class="hanzi" style="font-size:19px">' + esc(inf.rad.ch) + '</span> ' + esc(inf.rad.hv) + ' (' + esc(inf.rad.vi) + ')</span>' + (inf.rad.variants && inf.rad.variants !== inf.rad.ch ? ' <span class="muted">viết trong chữ: ' + esc(inf.rad.variants) + '</span>' : '') + '</div>';
         if (inf.comps.length) html += '<div style="margin-top:4px"><b>Ghép từ:</b> ' + inf.comps.map(function (c) { return '<span class="comp' + (c.phonetic ? ' ph' : '') + '"><span class="hanzi" style="font-size:19px">' + esc(c.ch) + '</span>' + (c.hv ? ' ' + esc(c.hv) : '') + (c.vi ? ' <span class="muted">(' + esc(c.vi) + ')</span>' : '') + (c.phonetic ? ' 🔊' : '') + '</span>'; }).join(' + ') + '</div>';
@@ -230,6 +234,68 @@
     var id = 'cp-' + idx;
     return '<button class="btn sm" data-cp="' + id + '" data-word="' + esc(word) + '" data-hv="' + esc(hv || '') + '" data-cur="' + (curIndex == null ? '' : curIndex) + '">🔍 Mặt chữ</button><div class="cp" id="' + id + '" hidden></div>';
   }
+  /* Âm Hán Việt của từng chữ (lấy từ cột Hán Việt của từ vựng) và chữ mới của mỗi tuần (lần đầu xuất hiện) */
+  var CHAR_HV = {}, NEW_CHARS = {}, CHAR_FIRST = {}, CHAR_PY = {};
+  (function () {
+    var seen = {};
+    SESSIONS.forEach(function (s) {
+      var vs = s.vocab || [], half = Math.ceil(vs.length / 2), nc = { A: [], B: [] };
+      vs.forEach(function (v, i) {
+        var chars = P.hanChars(v[0].split(/[\s\/(]/)[0]), hv = (v[3] || '').trim().split(/\s+/);
+        var syl = P.split(v[1]); if (syl.length === chars.length) chars.forEach(function (c, k) { if (!CHAR_PY[c]) CHAR_PY[c] = syl[k]; });
+        if (hv.length === chars.length) chars.forEach(function (c, k) { if (!CHAR_HV[c] && hv[k] && !/[\/()]/.test(hv[k])) CHAR_HV[c] = hv[k].toLowerCase(); });
+        chars.forEach(function (c) { if (!seen[c]) { seen[c] = 1; CHAR_FIRST[c] = { sid: s.id, word: v[0], vi: v[2] }; nc[i < half ? 'A' : 'B'].push(c); } });
+      });
+      NEW_CHARS[s.id] = nc;
+    });
+  })();
+  /* Quy luật Hán Việt → pinyin (tab Mẹo, mục 3) áp vào từng chữ cụ thể */
+  function hvRule(hv, pin) {
+    if (!hv || !pin) return '';
+    var p = P.parse(pin); if (!p || !p.tone) return '';
+    var d = hv.normalize('NFD'), tone = /̀/.test(d) ? 'huyền' : /̉/.test(d) ? 'hỏi' : /̃/.test(d) ? 'ngã' : /́/.test(d) ? 'sắc' : /̣/.test(d) ? 'nặng' : 'ngang';
+    var stop = /(p|t|c|ch)$/.test(hv.normalize('NFD').replace(/[̀-ͯ]/g, ''));
+    var plain0 = d.replace(/[\u0300\u0301\u0303\u0309\u0323]/g, '').normalize('NFC').toLowerCase(), sonor = /^(m|n|l|v|d)/.test(plain0) && !/^đ/.test(plain0);
+    var expect = tone === 'ngang' ? (sonor ? [2] : [1]) : tone === 'huyền' ? [2] : (tone === 'hỏi' || tone === 'ngã') ? [3] : stop ? [2, 4] : [4];
+    var out = 'Dấu ' + tone + (tone === 'ngang' && sonor ? ' với phụ âm m/n/nh/ng/l/v/d' : '') + (stop ? ' (vần -p/-t/-c)' : '') + ' → thường thanh ' + expect.join(' hoặc ') + '; chữ này thanh ' + p.tone + (expect.indexOf(p.tone) >= 0 ? ' ✓ đúng quy luật.' : ' ✗ ngoại lệ, nhớ riêng.');
+    /* phụ âm đầu Hán Việt: bỏ dấu thanh nhưng giữ chữ đ */
+    var plain = d.replace(/[̣̀́̃̉]/g, '').normalize('NFC').toLowerCase();
+    var m = plain.match(/^(ngh|ng|nh|ph|kh|th|tr|ch|gi|qu|đ|[bcdghklmnprstvx])/), hvInit = m ? m[1] : '';
+    var rule = ((window.TIPS && TIPS.hanviet.initials) || []).filter(function (r) { return r[0].replace(/\s*\(.*\)/, '') === hvInit; })[0];
+    if (rule) {
+      var allowed = rule[1].split('/').map(function (x) { return x.trim(); }), init = p.init || (/^[wy]/.test(pin) ? pin[0] : '');
+      if (allowed.indexOf(init) >= 0) out += ' Phụ âm HV "' + hvInit + '" → pinyin ' + rule[1] + ' ✓.';
+    }
+    return out;
+  }
+  /* Nhóm chữ: cùng bộ thủ trong một tập chữ, và "họ chữ" cùng phần gợi âm với chữ đã học trước đó */
+  function charFamilies(chars, uptoIndex) {
+    var byRad = {}, fam = [];
+    chars.forEach(function (c) { var d = DECOMP[c]; if (d && RAD[d[0]]) (byRad[d[0]] = byRad[d[0]] || []).push(c); });
+    var radGroups = Object.keys(byRad).filter(function (r) { return byRad[r].length >= 2; }).map(function (r) { return { r: r, chars: byRad[r] }; });
+    chars.forEach(function (c) {
+      var d = DECOMP[c]; if (!d || !d[1]) return;
+      d[1].split('+').forEach(function (x) {
+        if (!/\*$/.test(x)) return; var ph = x.replace('*', '');
+        var kin = Object.keys(DECOMP).filter(function (o) { if (o === c) return false; var f = CHAR_FIRST[o]; if (uptoIndex != null && f && SESSION_BY_ID[f.sid].index > uptoIndex) return false; return (DECOMP[o][1] || '').split('+').some(function (y) { return y.replace('*', '') === ph; }) || o === ph; });
+        if (kin.length) fam.push({ c: c, ph: ph, kin: kin.slice(0, 5) });
+      });
+    });
+    return { rad: radGroups, fam: fam };
+  }
+  function familiesHtml(chars, uptoIndex) {
+    var f = charFamilies(chars, uptoIndex), h = '';
+    if (f.rad.length) h += '<p><b>Cùng bộ thủ:</b> ' + f.rad.map(function (g) { return '<span class="comp">bộ ' + esc(g.r) + ' ' + esc(RAD[g.r][0]) + ' (' + esc(RAD[g.r][1]) + '): <span class="hanzi" style="font-size:19px">' + esc(g.chars.join(' ')) + '</span></span>'; }).join(' ') + '</p>';
+    if (f.fam.length) h += '<p><b>Họ chữ cùng phần âm</b> (nối chữ mới với chữ đã biết): ' + f.fam.map(function (x) { return '<span class="comp ph"><span class="hanzi" style="font-size:19px">' + esc(x.c) + '</span> ← ' + esc(x.ph) + ' → <span class="hanzi" style="font-size:19px">' + esc(x.kin.join(' ')) + '</span></span>'; }).join(' ') + '</p>';
+    return h;
+  }
+  function familyTip(s) {
+    var chars = NEW_CHARS[s.id].A.concat(NEW_CHARS[s.id].B), f = charFamilies(chars, s.index);
+    if (f.fam.length) { var x = f.fam[0]; return 'Chữ ' + x.c + ' có phần gợi âm ' + x.ph + ', giống ' + x.kin.join(', ') + ' bạn đã gặp. Nhớ theo "họ chữ" như vậy, mỗi chữ mới chỉ còn là một bộ thủ ghép vào.'; }
+    if (f.rad.length) { var g = f.rad[0]; return 'Tuần này có ' + g.chars.length + ' chữ cùng bộ ' + g.r + ' ' + RAD[g.r][0] + ' (' + RAD[g.r][1] + '): ' + g.chars.join(' ') + '. Nhìn bộ là đoán được nhóm nghĩa.'; }
+    return null;
+  }
+  var charWrittenHook = null;
   var hwLoading = null;
   function loadHanziWriter() {
     if (window.HanziWriter) return Promise.resolve();
@@ -249,13 +315,13 @@
       $$('[data-hw]', box).forEach(function (b) { b.addEventListener('click', function () {
         var msg = $('#hw-msg', box);
         if (b.dataset.hw === 'anim') { w.cancelQuiz(); w.animateCharacter(); msg.textContent = 'Xem kỹ hướng và thứ tự từng nét.'; }
-        else { msg.textContent = 'Vẽ từng nét theo đúng thứ tự. Sai 2 lần máy sẽ gợi ý.'; w.quiz({ onMistake: function (d) { msg.textContent = 'Nét ' + (d.strokeNum + 1) + ' chưa đúng, thử lại.'; }, onCorrectStroke: function (d) { msg.textContent = 'Đúng nét ' + (d.strokeNum + 1) + '/' + (d.strokeNum + 1 + d.strokesRemaining) + '.'; }, onComplete: function (d) { msg.textContent = '🎉 Viết xong chữ ' + ch + ' với ' + d.totalMistakes + ' lỗi. Viết lại 2 lần nữa để nhớ tay.'; } }); }
+        else { msg.textContent = 'Vẽ từng nét theo đúng thứ tự. Sai 2 lần máy sẽ gợi ý.'; w.quiz({ onMistake: function (d) { msg.textContent = 'Nét ' + (d.strokeNum + 1) + ' chưa đúng, thử lại.'; }, onCorrectStroke: function (d) { msg.textContent = 'Đúng nét ' + (d.strokeNum + 1) + '/' + (d.strokeNum + 1 + d.strokesRemaining) + '.'; }, onComplete: function (d) { msg.textContent = '🎉 Viết xong chữ ' + ch + ' với ' + d.totalMistakes + ' lỗi. Viết lại 2 lần nữa để nhớ tay.'; if (charWrittenHook) charWrittenHook(ch); } }); }
       }); });
     }).catch(function () { box.innerHTML = '<p class="muted">Không tải được thư viện vẽ nét. Cần kết nối mạng lần đầu.</p>'; });
   }
 
   /* ---------- Tuần học = 7 ngày, mỗi ngày một danh sách nhiệm vụ ---------- */
-  function dayState(s, d) { var st = sess(s.id); st.days = st.days || {}; if (!st.days[d]) st.days[d] = { speak: {}, manual: {}, quiz: 0, listen: 0, tone: 0, rad: 0, self: false, seen: false, shadow: 0, listenAll: 0, review: false, weak: false }; return st.days[d]; }
+  function dayState(s, d) { var st = sess(s.id); st.days = st.days || {}; if (!st.days[d]) st.days[d] = { speak: {}, manual: {}, quiz: 0, listen: 0, tone: 0, rad: 0, self: false, seen: false, shadow: 0, listenAll: 0, review: false, weak: false, chars: {}, charq: 0, pairs: 0 }; st.days[d].chars = st.days[d].chars || {}; return st.days[d]; }
   function itemsOf(s, kind) {
     var items = [];
     var vocab = (s.vocab || []).map(function (x, i) { return { key: 'v' + i, hanzi: x[0], pinyin: x[1], vi: x[2], hv: x[3], note: x[4] }; });
@@ -279,9 +345,12 @@
     function learn(part) { var cs = cardsPart(s, part); var done = cs.filter(function (c) { return S.srs[c.id] && S.srs[c.id].reps > 0; }).length; if (cs.length) T.push({ id: 'learn' + part, label: 'Học ' + cs.length + ' từ mới bằng thẻ (phần ' + (part === 'A' ? '1' : '2') + '): lật, nghe, đọc to, xem mặt chữ', prog: done, target: cs.length, block: 'cards', arg: { mode: 'new', part: part } }); }
     function speak(kind, label, ratio, min, fixed) { var items = itemsOf(s, kind); if (!items.length) return false; var target = fixed || Math.max(1, Math.ceil(items.length * ratio)); T.push({ id: 'speak' + kind, label: label.replace('{n}', items.length).replace('{t}', target).replace('{p}', min), prog: Math.min(target, speakCount(ds, items, min)), target: target, block: 'speak', arg: { kind: kind, min: min, target: target } }); return true; }
     function quiz(mode, n, label, field, min) { T.push({ id: 'quiz' + mode, label: label + ' (cao nhất: ' + (ds[field] || 0) + '%)', prog: (ds[field] || 0) >= min ? 1 : 0, target: 1, block: 'quiz', arg: { mode: mode, n: n, field: field, min: min } }); }
+    function chars(part) { var cs = NEW_CHARS[s.id][part]; if (!cs.length) return; var done = cs.filter(function (c) { return ds.chars[c]; }).length; T.push({ id: 'chars' + part, label: 'Mặt chữ: phân tích ' + cs.length + ' chữ mới (bộ thủ, phần gợi âm, quy luật Hán Việt) và tập viết từng chữ', prog: done, target: cs.length, block: 'chars', arg: { part: part } }); }
+    function charQuiz() { if (s.radicals || s.index < 6 || charQuizPool(s).length < 4) return; quiz('chars', 8, 'Kiểm tra mặt chữ 8 câu (bộ thủ, phần gợi âm, chữ theo bộ), đạt ≥ 75%', 'charq', 75); }
+    function pairs() { if (s.phase.id !== 'p0' && s.phase.id !== 'p1') return; T.push({ id: 'pairs', label: 'Nghe phân biệt 10 cặp âm người Việt hay lẫn (ưu tiên cặp của tuần này), đúng ≥ 8/10 (cao nhất: ' + (ds.pairs || 0) + '/10)', prog: (ds.pairs || 0) >= 8 ? 1 : 0, target: 1, block: 'pairs', arg: {} }); }
     var title, mins;
-    if (d === 1) { title = 'Từ mới phần 1 và mẫu câu'; mins = 30; review(); T.push({ id: 'seen', label: 'Đọc lý thuyết, nghe hết từ vựng phần 1 (xem bộ thủ, cách ghép chữ) và mẫu câu', prog: ds.seen ? 1 : 0, target: 1, block: 'learn', arg: { part: 'A' } }); learn('A'); speak('sent', 'Nghe & nhại {n} mẫu câu, chấm điểm ≥{p} cho ít nhất {t} câu', 0.6, sp); T.push({ id: 'self', label: 'Nói 1 câu của riêng bạn với từ vừa học (ghi âm hoặc nhận dạng)', prog: ds.self ? 1 : 0, target: 1, block: 'self', arg: { short: true } }); }
-    else if (d === 2) { title = 'Từ mới phần 2 và hội thoại'; mins = 30; review(); T.push({ id: 'seen', label: 'Nghe hết từ vựng phần 2' + (s.dialog ? ' và hội thoại' : s.reading ? ' và bài đọc' : ''), prog: ds.seen ? 1 : 0, target: 1, block: 'learn', arg: { part: 'B' } }); learn('B');
+    if (d === 1) { title = 'Từ mới phần 1 và mẫu câu'; mins = 30; review(); T.push({ id: 'seen', label: 'Đọc mẹo tuần này cho người Việt, lý thuyết, nghe hết từ vựng phần 1 và mẫu câu', prog: ds.seen ? 1 : 0, target: 1, block: 'learn', arg: { part: 'A' } }); learn('A'); chars('A'); speak('sent', 'Nghe & nhại {n} mẫu câu, chấm điểm ≥{p} cho ít nhất {t} câu', 0.6, sp); T.push({ id: 'self', label: 'Nói 1 câu của riêng bạn với từ vừa học (ghi âm hoặc nhận dạng)', prog: ds.self ? 1 : 0, target: 1, block: 'self', arg: { short: true } }); }
+    else if (d === 2) { title = 'Từ mới phần 2 và hội thoại'; mins = 30; review(); T.push({ id: 'seen', label: 'Nghe hết từ vựng phần 2' + (s.dialog ? ' và hội thoại' : s.reading ? ' và bài đọc' : ''), prog: ds.seen ? 1 : 0, target: 1, block: 'learn', arg: { part: 'B' } }); learn('B'); chars('B');
       if (!speak('dlg', 'Nghe & nhại {n} câu hội thoại, ≥{p} điểm cho ít nhất {t} câu', 0.6, sp)) if (!speak('read', 'Nghe & nhại {n} câu bài đọc, ≥{p} điểm cho ít nhất {t} câu', 0.6, sp)) speak('voc', 'Đọc {n} từ vựng, chấm ≥{p} cho ít nhất {t} từ', 0.6, sp);
       if (s.dialog) T.push({ id: 'shadow', label: 'Nhại cả hội thoại 1 lượt (máy đọc, bạn nhại trong chỗ nghỉ)', prog: Math.min(1, ds.shadow), target: 1, block: 'speak', arg: { kind: 'dlg', min: sp, target: 0 } }); }
     else if (d === 3) { title = 'Ngữ pháp và mẫu câu'; mins = 25; review(); quiz('vocab', 10, 'Kiểm tra 10 câu từ vựng, đạt ≥ ' + qp + '%', 'quiz', qp); if (!speak('drill', 'Luyện mẫu câu thay thế: đọc {n} câu, ≥{p} điểm cho ít nhất {t} câu', 0.6, sp)) speak('all', 'Chấm điểm ≥{p} cho {t} câu bất kỳ trong bài', 0, 80, 3); if (s.toneDrill) T.push({ id: 'tone', label: 'Nghe đoán thanh điệu 10 lần, đúng ≥ 70% (cao nhất: ' + (ds.tone || 0) + '%)', prog: (ds.tone || 0) >= 70 ? 1 : 0, target: 1, block: 'tone', arg: {} }); }
@@ -289,9 +358,9 @@
       if (s.dialog2 || s.reading) T.push({ id: 'seen2', label: 'Nghe hết ' + (s.dialog2 ? 'hội thoại 2' : '') + (s.dialog2 && s.reading ? ' và ' : '') + (s.reading ? 'bài đọc' : '') + ' (nghe trước, đọc chữ sau)', prog: ds.seen ? 1 : 0, target: 1, block: 'learn', arg: { part: 'C' } });
       quiz('listen', 10, 'Nghe hiểu 10 câu (nghe rồi chọn nghĩa), đạt ≥ ' + qp + '%', 'listen', qp);
       if (!speak('dlg2', 'Nghe & nhại {n} câu hội thoại 2, ≥{p} điểm cho ít nhất {t} câu', 0.6, sp)) if (!speak('read', 'Đọc to {n} câu bài đọc, ≥{p} điểm cho ít nhất {t} câu', 0.6, sp)) speak('voc', 'Đọc lại {n} từ vựng, ≥{p} điểm cho ít nhất {t} từ', 0.6, sp);
-      if (s.radicals) quiz('rad', 10, 'Kiểm tra 10 bộ thủ, đạt ≥ ' + qp + '%', 'rad', qp); }
+      if (s.radicals) quiz('rad', 10, 'Kiểm tra 10 bộ thủ, đạt ≥ ' + qp + '%', 'rad', qp); charQuiz(); }
     else if (d === 5) { title = 'Tổng kết tuần'; mins = 30; review(); quiz('final', 15, 'Kiểm tra tổng hợp 15 câu, đạt ≥ ' + qp + '%', 'quiz', qp); speak('sent', 'Đọc lại {n} mẫu câu, ≥{p} điểm cho ít nhất {t} câu', 0.8, sp); T.push({ id: 'self', label: 'Tự dùng: ghi âm 1 phút theo đề bài tuần này', prog: ds.self ? 1 : 0, target: 1, block: 'self', arg: { short: false } }); }
-    else if (d === 6) { title = 'Ôn cả tuần'; mins = 20; review(); T.push({ id: 'weak', label: 'Ôn lại toàn bộ ' + cardsOf(s).length + ' thẻ của tuần + 15 thẻ hay quên nhất', prog: ds.weak ? 1 : 0, target: 1, block: 'cards', arg: { mode: 'weak' } }); speak('all', 'Đọc to lại, chấm ≥{p} cho {t} câu bất kỳ', 0, sp, 5); T.push({ id: 'listenAll', label: 'Nghe cả hội thoại / bài đọc 1 lượt không nhìn chữ', prog: Math.min(1, ds.listenAll), target: 1, block: 'listenAll', arg: {} }); }
+    else if (d === 6) { title = 'Ôn cả tuần'; mins = 20; review(); T.push({ id: 'weak', label: 'Ôn lại toàn bộ ' + cardsOf(s).length + ' thẻ của tuần + 15 thẻ hay quên nhất', prog: ds.weak ? 1 : 0, target: 1, block: 'cards', arg: { mode: 'weak' } }); speak('all', 'Đọc to lại, chấm ≥{p} cho {t} câu bất kỳ', 0, sp, 5); T.push({ id: 'listenAll', label: 'Nghe cả hội thoại / bài đọc 1 lượt không nhìn chữ', prog: Math.min(1, ds.listenAll), target: 1, block: 'listenAll', arg: {} }); pairs(); }
     else { title = 'Nhẹ nhàng, 5 phút'; mins = 5; review(); T.push({ id: 'listenAll', label: 'Nghe cả bài 2 lượt cho quen tai (không cần nhìn chữ)', prog: Math.min(2, ds.listenAll), target: 2, block: 'listenAll', arg: {} }); }
     T.forEach(function (t) { t.done = t.prog >= t.target; });
     return { d: d, title: title, mins: mins, tasks: T, done: T.every(function (t) { return t.done; }) };
@@ -309,7 +378,7 @@
   function setTitle(t) { $('#title').textContent = t; }
   function go(tab, arg) {
     if (stopShadow) { stopShadow(); stopShadow = null; }
-    stopListen(); if (window.speechSynthesis) speechSynthesis.cancel();
+    stopListen(); if (window.speechSynthesis) speechSynthesis.cancel(); charWrittenHook = null;
     currentTab = tab;
     $$('#nav button').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tab); });
     $('#btn-back').hidden = true;
@@ -386,6 +455,7 @@
   /* ================= TUẦN HỌC: ngày + nhiệm vụ + khối thực hành ================= */
   var dayNow = 1;
   function renderSession(day, block, arg) {
+    charWrittenHook = null;
     var s = S.current ? SESSION_BY_ID[S.current] : null;
     if (!s) { s = nextSession(); S.current = s.id; save(); }
     if (day) dayNow = day; else dayNow = currentDay(s);
@@ -405,7 +475,10 @@
       else { var nx = SESSIONS[s.index + 1]; html += nx ? '<button class="btn primary block" data-open-next="' + nx.id + '" style="margin-top:10px">🎉 Tuần hoàn thành · Sang tuần ' + nx.no + ': ' + esc(nx.title) + ' →</button>' : '<p>🏆 Bạn đã đi hết nội dung trong app. Tiếp tục ôn thẻ mỗi ngày và theo lộ trình với sách.</p>'; }
     }
     html += '</div>';
-    if (window.TIPS) { var tipIdx = (s.index * 7 + dayNow) % TIPS.daily.length; html += '<div class="card" style="border-left:4px solid var(--warn)">💡 <b>Mẹo hôm nay:</b> ' + esc(TIPS.daily[tipIdx]) + ' <span class="muted">(xem thêm ở tab Mẹo)</span></div>'; }
+    if (window.TIPS) {
+      var tipIdx = (s.index * 7 + dayNow) % TIPS.daily.length, ftip = dayNow === 2 ? familyTip(s) : null, wtip = TIPS.week && TIPS.week[s.id];
+      if (dayNow !== 1) html += '<div class="card" style="border-left:4px solid var(--warn)">💡 <b>Mẹo hôm nay:</b> ' + esc(ftip || TIPS.daily[tipIdx]) + (wtip ? '<details style="margin-top:6px"><summary>Mẹo tuần này cho người Việt</summary><p>' + esc(wtip) + '</p></details>' : '') + ' <span class="muted">(xem thêm ở tab Mẹo)</span></div>';
+    }
     var u = UNIT_OF[s.id];
     if (u) html += '<details class="card"><summary>' + esc(u.t) + (u.book ? ' · ' + esc(u.book) : '') + '</summary><p class="muted">Tuần này trong app gồm 7 ngày như thanh trên. ' + (u.extra ? esc(u.extra) : 'Nếu có sách 當代中文課程, học thêm hội thoại 2 và bài tập của bài tương ứng vào ngày 3–4, thêm từ mới vào "Thẻ của tôi".') + '</p></details>';
     html += '<div id="step"></div>';
@@ -414,7 +487,7 @@
     $$('[data-day-go]', VIEW).forEach(function (b) { b.addEventListener('click', function () { renderSession(+b.dataset.dayGo); }); });
     $$('[data-open-next]', VIEW).forEach(function (b) { b.addEventListener('click', function () { openSession(b.dataset.openNext); }); });
     $$('[data-task]', VIEW).forEach(function (b) { b.addEventListener('click', function () { var t = spec.tasks[+b.dataset.task]; renderSession(dayNow, t.block, t.arg); }); });
-    if (block) { ({ cards: blockCards, learn: blockLearn, speak: blockSpeak, quiz: blockQuiz, tone: blockTone, self: blockSelf, listenAll: blockListenAll })[block](s, $('#step'), arg || {}); setTimeout(function () { var el = $('#step'); if (el) window.scrollTo(0, el.offsetTop - 70); }, 50); }
+    if (block) { ({ cards: blockCards, learn: blockLearn, speak: blockSpeak, quiz: blockQuiz, tone: blockTone, self: blockSelf, listenAll: blockListenAll, chars: blockChars, pairs: blockPairs })[block](s, $('#step'), arg || {}); setTimeout(function () { var el = $('#step'); if (el) window.scrollTo(0, el.offsetTop - 70); }, 50); }
   }
   function backToList(root) { root.insertAdjacentHTML('beforeend', '<div class="card"><button class="btn block" data-back-list>↑ Về danh sách nhiệm vụ</button></div>'); $$('[data-back-list]', root).forEach(function (b) { b.addEventListener('click', function () { renderSession(dayNow); }); }); }
 
@@ -472,6 +545,11 @@
       backToList(root); return;
     }
     var html = '<div class="card"><b>Học mới · phần ' + (part === 'A' ? '1' : '2') + '</b><p><b>Mục tiêu tuần:</b> ' + esc(s.goal) + '</p><p><b>Phát âm trọng tâm:</b> ' + esc(s.focus) + '</p></div>';
+    if (part === 'A' && window.TIPS) {
+      var wt = TIPS.week && TIPS.week[s.id], wp = weekPairs(s);
+      if (wt || wp.length) html += '<div class="card" style="border-left:4px solid var(--warn)"><h3 style="margin-top:0">💡 Mẹo tuần này cho người Việt</h3>' + (wt ? '<p>' + esc(wt) + '</p>' : '') +
+        (wp.length ? '<p class="muted">Cặp âm dễ lẫn có trong tuần này (bấm để nghe, Thứ 7 sẽ kiểm tra):</p>' + wp.map(function (p) { return '<div class="row" style="margin:4px 0"><span class="rel hanzi" style="font-size:20px" data-say="' + esc(p[0]) + '">' + esc(p[0]) + '</span> <span class="pinyin show">' + esc(p[1]) + '</span> / <span class="rel hanzi" style="font-size:20px" data-say="' + esc(p[2]) + '">' + esc(p[2]) + '</span> <span class="pinyin show">' + esc(p[3]) + '</span> <span class="muted">' + esc(p[4]) + '</span></div>'; }).join('') : '') + '</div>';
+    }
     if (part === 'A') (s.theory || []).forEach(function (t) { html += '<div class="card"><h3 style="margin-top:0">' + esc(t.t) + '</h3><div class="theory">' + esc(t.b) + '</div></div>'; });
     else html += '<details class="card"><summary>Xem lại lý thuyết</summary>' + (s.theory || []).map(function (t) { return '<h3>' + esc(t.t) + '</h3><div class="theory">' + esc(t.b) + '</div>'; }).join('') + '</details>';
     if (s.radicals) {
@@ -496,6 +574,81 @@
     root.innerHTML = html;
     var b = $('#seen'); if (b) b.addEventListener('click', function () { ds.seen = true; save(); logActivity(); recheckPass(s); renderSession(dayNow); });
     backToList(root);
+  }
+
+  /* ---- Cặp âm dễ lẫn có trong nội dung tuần ---- */
+  function weekPairs(s) {
+    if (!window.TIPS) return [];
+    var txt = JSON.stringify([s.vocab, s.sentences, s.dialog, s.dialog2, s.reading, s.drills]);
+    return TIPS.pairs.filter(function (p) { return txt.indexOf(p[0]) >= 0 || txt.indexOf(p[2]) >= 0; });
+  }
+
+  /* ---- Khối mặt chữ: phân tích từng chữ mới + tập viết ---- */
+  function blockChars(s, root, arg) {
+    var ds = dayState(s, dayNow), cs = NEW_CHARS[s.id][arg.part] || [];
+    function doneCount() { return cs.filter(function (c) { return ds.chars[c]; }).length; }
+    var html = '<div class="card"><b>Mặt chữ phần ' + (arg.part === 'A' ? '1' : '2') + ': ' + cs.length + ' chữ mới</b>' +
+      '<p class="muted">Với mỗi chữ: 1) nhìn <b>bộ thủ</b> để đoán nhóm nghĩa; 2) tìm <b>phần gợi âm</b> (tô vàng 🔊) và so với chữ đã biết; 3) đọc quy luật Hán Việt và gợi ý nhớ; 4) bấm <b>✍️ Thứ tự nét</b> rồi <b>Tập viết</b> bằng ngón tay. Viết xong chữ sẽ tự đánh dấu; không có mạng thì viết ra giấy 3 lần rồi bấm "✓ Đã nhớ chữ này".</p>' +
+      '<p>Đã xong: <b id="ch-ok">' + doneCount() + '</b>/' + cs.length + '</p>' + familiesHtml(cs, s.index) + '</div>';
+    cs.forEach(function (c, i) {
+      var f = CHAR_FIRST[c] || {};
+      html += '<div class="card" data-ch="' + esc(c) + '"><div class="muted">Chữ ' + (i + 1) + '/' + cs.length + (f.word ? ' · trong từ <span class="rel hanzi" style="font-size:18px" data-say="' + esc(f.word) + '">' + esc(f.word) + '</span> (' + esc(f.vi) + ')' : '') + '</div>' +
+        '<div class="cp" style="border-top:0;margin-top:0">' + charPanelHtml(c, CHAR_HV[c] || '', s.index) + '</div>' +
+        '<button class="btn sm ' + (ds.chars[c] ? 'ok' : '') + '" data-chdone="' + esc(c) + '">' + (ds.chars[c] ? '✅ Đã nhớ' : '✓ Đã nhớ chữ này') + '</button></div>';
+    });
+    root.innerHTML = html;
+    function mark(c) {
+      if (cs.indexOf(c) < 0 || ds.chars[c]) return;
+      ds.chars[c] = true; save(); logActivity(); recheckPass(s);
+      var b = $('[data-chdone="' + c + '"]', root); if (b) { b.textContent = '✅ Đã nhớ'; b.classList.add('ok'); }
+      var ok = $('#ch-ok', root); if (ok) ok.textContent = doneCount();
+      if (doneCount() === cs.length) toast('🎉 Xong phần mặt chữ hôm nay!');
+    }
+    charWrittenHook = mark;
+    $$('[data-chdone]', root).forEach(function (b) { b.addEventListener('click', function () { mark(b.dataset.chdone); }); });
+    backToList(root);
+  }
+
+  /* ---- Khối nghe phân biệt cặp âm ---- */
+  function blockPairs(s, root) {
+    var ds = dayState(s, dayNow), wp = weekPairs(s);
+    root.innerHTML = '<div class="card"><b>Nghe phân biệt cặp âm dễ lẫn</b><p class="muted">Máy đọc một trong hai chữ, bạn chọn chữ nghe được. ' + (wp.length ? wp.length + ' cặp đầu lấy từ nội dung tuần này, còn lại chọn ngẫu nhiên.' : 'Các cặp chọn ngẫu nhiên.') + ' Cần đúng ≥ 8/10. Cao nhất hôm nay: <b>' + (ds.pairs || 0) + '/10</b>.</p><button class="btn primary block" id="pr-start">▶ Bắt đầu 10 câu</button><div id="pr-area"></div></div>';
+    $('#pr-start').addEventListener('click', function () { this.hidden = true; runPairDrill($('#pr-area'), wp, function (c) { if (c > (ds.pairs || 0)) { ds.pairs = c; save(); } recheckPass(s); }); });
+    backToList(root);
+  }
+
+  /* ---- Kiểm tra mặt chữ ---- */
+  function charQuizPool(s) {
+    var ok = function (c) { return DECOMP[c] && RAD[DECOMP[c][0]]; }, pool = NEW_CHARS[s.id].A.concat(NEW_CHARS[s.id].B).filter(ok);
+    if (pool.length < 8) (s.vocab || []).forEach(function (v) { P.hanChars(v[0]).forEach(function (c) { if (ok(c) && pool.indexOf(c) < 0) pool.push(c); }); });
+    if (pool.length < 8 && s.index > 0) { var pr = SESSIONS[s.index - 1]; NEW_CHARS[pr.id].A.concat(NEW_CHARS[pr.id].B).forEach(function (c) { if (ok(c) && pool.indexOf(c) < 0) pool.push(c); }); }
+    return pool;
+  }
+  function makeCharQuiz(s, n) {
+    var pool = shuffle(charQuizPool(s)), qs = [], learned = Object.keys(CHAR_FIRST).filter(function (c) { return SESSION_BY_ID[CHAR_FIRST[c].sid].index <= s.index && DECOMP[c] && RAD[DECOMP[c][0]]; });
+    var radObj = function (r) { return { h: r, p: CHARMAP[r] || '', vi: 'bộ ' + RAD[r][0] + ' (' + RAD[r][1] + ')' }; };
+    for (var i = 0; i < n && pool.length; i++) {
+      var c = pool[i % pool.length], d = DECOMP[c], rid = d[0], f = CHAR_FIRST[c] || {}, word = { h: c, vi: f.word ? 'trong từ ' + f.word + ' (' + f.vi + ')' : '' };
+      var comps = (d[1] || '').split('+').filter(Boolean), ph = comps.filter(function (x) { return /\*$/.test(x); })[0];
+      var types = rid === c ? [] : ['crad', 'cwhich']; if (ph && comps.length >= 2 && compInfo(ph.replace('*', '')).hv) types.push('cphon', 'cphon');
+      if (!types.length) { n++; if (n > 40) break; continue; }
+      var type = types[Math.floor(Math.random() * types.length)];
+      if (type === 'crad') {
+        qs.push({ type: type, it: radObj(rid), word: word, opts: shuffle([radObj(rid)].concat(pick(COMMON_RADS.filter(function (r) { return r !== rid && RAD[r]; }), 3).map(radObj))), prompt: '<div class="hanzi big">' + esc(c) + '</div><p class="muted">Chữ ' + esc(c) + ' thuộc bộ thủ nào?</p>', label: function (o) { return o.h + ' · ' + o.vi; } });
+      } else if (type === 'cwhich') {
+        var it = { h: c, p: CHAR_PY[c] || CHARMAP[c] || '', vi: 'bộ ' + rid + ' ' + RAD[rid][0] + ' (' + RAD[rid][1] + ')' };
+        var others = pick(learned.filter(function (o) { return DECOMP[o][0] !== rid && o !== c; }), 3).map(function (o) { return { h: o, p: CHAR_PY[o] || CHARMAP[o] || '', vi: '' }; });
+        qs.push({ type: type, it: it, word: word, opts: shuffle([it].concat(others)), prompt: '<p style="font-size:20px">Chữ nào thuộc <b>bộ <span class="hanzi" style="font-size:26px">' + esc(rid) + '</span> ' + esc(RAD[rid][0]) + '</b>?</p><p class="muted">Nghĩa của bộ: ' + esc(RAD[rid][1]) + '</p>', label: function (o) { return o.h; } });
+      } else {
+        var mkc = function (x) { var ci = compInfo(x); return { h: x, p: ci.py || '', vi: (ci.hv || '') + (ci.vi ? ' (' + ci.vi + ')' : '') }; };
+        var phc = ph.replace('*', ''), good = mkc(phc), wrong = comps.filter(function (x) { return x !== ph; }).map(function (x) { return x.replace('*', ''); });
+        var extra = pick(Object.keys(COMP).filter(function (x) { return x !== phc && wrong.indexOf(x) < 0 && COMP[x][0]; }), 3 - Math.min(3, wrong.length));
+        var opts = [good].concat(wrong.slice(0, 3).concat(extra).map(mkc)).slice(0, 4);
+        good.vi += ' → gợi âm cho ' + c;
+        qs.push({ type: type, it: good, word: word, opts: shuffle(opts), prompt: '<div class="hanzi big">' + esc(c) + '</div><div class="pinyin show">' + esc(P.marks(CHAR_PY[c] || CHARMAP[c] || '')) + (CHAR_HV[c] ? ' · HV: ' + esc(CHAR_HV[c]) : '') + '</div><p class="muted">Phần nào trong chữ này gợi <b>âm đọc</b>?</p>', label: function (o) { return o.h + ' · ' + o.vi.split(' → ')[0]; } });
+      }
+    }
+    return qs;
   }
 
   /* ---- Khối nghe & nhại + chấm điểm ---- */
@@ -582,6 +735,7 @@
   /* ---- Khối kiểm tra ---- */
   var ALL_VOCAB = []; SESSIONS.forEach(function (s) { (s.vocab || []).forEach(function (v) { ALL_VOCAB.push({ h: v[0], p: v[1], vi: v[2], sid: s.id }); }); });
   function makeQuiz(s, mode, n) {
+    if (mode === 'chars') return makeCharQuiz(s, n);
     var own = (s.vocab || []).map(function (v) { return { h: v[0], p: v[1], vi: v[2] }; });
     var rads = (s.radicals || []).map(function (r) { return { h: r[0].split(/[\s\/(]/)[0], p: r[1], vi: r[2] + ' · ' + r[3], rad: true }; });
     var pool = mode === 'rad' ? rads : (mode === 'final' ? own.concat(rads) : own);
@@ -608,7 +762,7 @@
     });
   }
   function blockQuiz(s, root, arg) {
-    var ds = dayState(s, dayNow), names = { vocab: 'Kiểm tra từ vựng', listen: 'Nghe hiểu', final: 'Kiểm tra tổng hợp', rad: 'Kiểm tra bộ thủ' };
+    var ds = dayState(s, dayNow), names = { vocab: 'Kiểm tra từ vựng', listen: 'Nghe hiểu', final: 'Kiểm tra tổng hợp', rad: 'Kiểm tra bộ thủ', chars: 'Kiểm tra mặt chữ' };
     root.innerHTML = '<div class="card"><b>' + names[arg.mode] + ' · ' + arg.n + ' câu</b><p class="muted">Cần ≥ ' + arg.min + '%. Cao nhất hôm nay: <b>' + (ds[arg.field] || 0) + '%</b>. ' + (arg.mode === 'listen' ? 'Nghe rồi chọn nghĩa, không nhìn chữ.' : 'Làm lại bao nhiêu lần cũng được.') + '</p><button class="btn primary block" id="q-start">Bắt đầu</button></div><div id="q-area"></div>';
     $('#q-start').addEventListener('click', function () { runQuiz(s, $('#q-area'), arg); });
     backToList(root);
@@ -785,7 +939,7 @@
     setTitle('Mẹo cho người Việt');
     var T = window.TIPS; if (!T) { VIEW.innerHTML = '<div class="card">Chưa có dữ liệu mẹo.</div>'; return; }
     var html = '<div class="card"><b>Mẹo phát âm và học tập dành riêng cho người Việt</b><p class="muted">Đọc mỗi phần một lần, rồi quay lại khi gặp lỗi. Bấm vào chữ Hán có loa để nghe.</p>' +
-      '<div class="row">' + ['pron:Phát âm', 'pairs:Nghe phân biệt', 'hv:Hán Việt', 'tw:Đài Loan', 'study:Cách học'].map(function (x) { var p = x.split(':'); return '<button class="btn sm" data-jump="tp-' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div></div>';
+      '<div class="row">' + ['pron:Phát âm', 'pairs:Nghe phân biệt', 'hv:Hán Việt', 'tw:Đài Loan', 'study:Cách học', 'week:Từng tuần'].map(function (x) { var p = x.split(':'); return '<button class="btn sm" data-jump="tp-' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div></div>';
     /* 0. Tra mặt chữ */
     html += '<div class="card"><b>🔍 Tra mặt chữ</b><p class="muted">Gõ hoặc dán chữ Hán bất kỳ (' + Object.keys(DECOMP).length + ' chữ trong giáo trình có phân tích đầy đủ): bộ thủ, cách ghép, gợi ý nhớ, thứ tự nét và tập viết.</p><div class="row"><input type="text" id="cp-in" placeholder="Ví dụ: 謝謝" style="flex:1" autocomplete="off"><button class="btn primary" id="cp-go">Tra</button></div><div id="cp-out"></div></div>';
     /* 1. Phát âm */
@@ -809,16 +963,20 @@
     /* 5. Cách học */
     html += '<h2 id="tp-study">5 · Cách học hiệu quả</h2>';
     T.study.forEach(function (x) { html += '<div class="card"><h3 style="margin-top:0">' + esc(x.t) + '</h3><div class="theory">' + esc(x.b) + '</div></div>'; });
+    /* 6. Mẹo từng tuần */
+    if (T.week) { html += '<h2 id="tp-week">6 · Mẹo từng tuần</h2><div class="card"><p class="muted">Mẹo này hiện ở đầu Ngày 1 của mỗi tuần. Xem lại ở đây khi cần.</p>';
+      SESSIONS.forEach(function (s) { if (T.week[s.id]) html += '<details><summary>' + esc(s.phase.short + ' · Tuần ' + s.no + ': ' + s.title) + '</summary><p>' + esc(T.week[s.id]) + '</p></details>'; });
+      html += '</div>'; }
     VIEW.innerHTML = html;
     $$('[data-jump]', VIEW).forEach(function (b) { b.addEventListener('click', function () { var el = $('#' + b.dataset.jump); if (el) window.scrollTo(0, el.offsetTop - 60); }); });
     $('#pair-start').addEventListener('click', function () { runPairDrill($('#pair-area')); });
     var cpGo = function () { var w = $('#cp-in').value.trim(); if (!P.hanChars(w).length) { toast('Hãy gõ chữ Hán.'); return; } $('#cp-out').innerHTML = '<div class="cp" style="border-top:0">' + charPanelHtml(w, '', null) + '</div>'; };
     $('#cp-go').addEventListener('click', cpGo); $('#cp-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') cpGo(); });
   }
-  function runPairDrill(root) {
-    var T = window.TIPS, qs = pick(T.pairs, 10), i = 0, correct = 0;
+  function runPairDrill(root, pref, onDone) {
+    var T = window.TIPS, first = shuffle(pref || []).slice(0, 10), qs = first.concat(pick(T.pairs.filter(function (p) { return first.indexOf(p) < 0; }), 10 - first.length)), i = 0, correct = 0;
     function show() {
-      if (i >= qs.length) { root.innerHTML = '<div class="card ' + (correct >= 8 ? 'ok' : '') + '"><div class="score ' + (correct >= 8 ? 'good' : 'low') + '">' + correct + '/10</div><p>' + (correct >= 8 ? '✅ Tai bạn phân biệt tốt.' : 'Chưa đạt 8/10. Nghe lại các cặp sai bằng nút loa rồi thử lại.') + '</p><button class="btn block" id="pair-again">Làm lại</button></div>'; $('#pair-again').addEventListener('click', function () { runPairDrill(root); }); logActivity(); return; }
+      if (i >= qs.length) { root.innerHTML = '<div class="card ' + (correct >= 8 ? 'ok' : '') + '"><div class="score ' + (correct >= 8 ? 'good' : 'low') + '">' + correct + '/10</div><p>' + (correct >= 8 ? '✅ Tai bạn phân biệt tốt.' : 'Chưa đạt 8/10. Nghe lại các cặp sai bằng nút loa rồi thử lại.') + '</p><button class="btn block" id="pair-again">Làm lại</button></div>'; $('#pair-again').addEventListener('click', function () { runPairDrill(root, pref, onDone); }); logActivity(); if (onDone) onDone(correct); return; }
       var p = qs[i], side = Math.random() < 0.5 ? 0 : 2, target = p[side];
       root.innerHTML = '<div class="card"><div class="muted">Câu ' + (i + 1) + '/10 · ' + esc(p[4]) + '</div><button class="btn primary" data-say="' + esc(target) + '">🔊 Nghe lại</button><p class="muted">Bạn nghe thấy chữ nào?</p><div class="options" style="grid-template-columns:1fr 1fr"><button data-side="0" style="text-align:center"><span class="hanzi">' + esc(p[0]) + '</span><br><span class="pinyin show">' + esc(p[1]) + '</span></button><button data-side="2" style="text-align:center"><span class="hanzi">' + esc(p[2]) + '</span><br><span class="pinyin show">' + esc(p[3]) + '</span></button></div></div>';
       speak(target);
