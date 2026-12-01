@@ -44,6 +44,7 @@ app/
   charmap.js            bảng ~21.000 chữ Hán → pinyin (sinh bằng pypinyin, chỉnh cách đọc Đài Loan)
   roadmap.js            lộ trình theo tuần: giai đoạn, bài, tuần, giờ, sách, buổi app tương ứng
   tips.js               mẹo cho người Việt: đối chiếu phát âm, cặp âm dễ lẫn, quy luật Hán Việt, bạn giả, từ Đài Loan, cách học, mẹo của ngày
+  chardecomp.js         phân tích mặt chữ: 214 bộ thủ (tên Hán Việt), 278 thành phần, 864 chữ của giáo trình (bộ thủ, cách ghép, phần gợi âm, gợi ý nhớ)
   data_p0.js            Giai đoạn 0: phát âm & bộ thủ (8 tuần)
   data_p1a.js/p1b.js    Giai đoạn 1: A1 (18 tuần + 2 tuần mới trong data_p1y.js)
   data_p1x.js/p1y.js    Giai đoạn 1 mở rộng: hội thoại 2, bài đọc, luyện mẫu câu thay thế cho từng tuần
@@ -52,6 +53,7 @@ app/
   manifest.webmanifest, sw.js, icon-*.png   PWA
 tools/
   validate.js           kiểm tra số chữ = số âm tiết, chú âm hợp lệ, id trùng
+  decomp/               bảng nguồn viết tay của chardecomp.js; sửa *.txt rồi chạy: cd tools/decomp && node build_decomp.js ../../app/chardecomp.js
   check_pinyin.py       đối chiếu pinyin với pypinyin (có danh sách ngoại lệ Đài Loan)
 ```
 

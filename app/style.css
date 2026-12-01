@@ -96,3 +96,13 @@ table.pt { width: 100%; border-collapse: collapse; font-size: 15px; }
 table.pt td, table.pt th { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; }
 .listen-status { color: var(--bad); font-weight: 700; }
 details summary { cursor: pointer; font-weight: 600; }
+/* Phân tích mặt chữ */
+.cp { border-top: 1px dashed var(--line); margin-top: 8px; padding-top: 6px; font-size: 15px; }
+.cp-char { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.cp-char:last-child { border-bottom: 0; }
+.comp { display: inline-block; padding: 2px 7px; border-radius: 6px; background: var(--primary-soft); margin: 2px 0; }
+.comp.ph { background: var(--warn-soft); }
+.rel { cursor: pointer; border-bottom: 1px dotted var(--primary); }
+.strokes { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; margin-top: 8px; }
+.strokes .hw { width: 170px; height: 170px; border: 1px solid var(--line); border-radius: 8px; background: #fff; touch-action: none; }
+.strokes .col { display: flex; flex-direction: column; gap: 6px; }

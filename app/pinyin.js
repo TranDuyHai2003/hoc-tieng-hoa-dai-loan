@@ -134,5 +134,9 @@
     };
   }
 
-  global.Pinyin = { parse: parse, toMark: toMark, toZhuyin: toZhuyin, split: split, marks: marks, zhuyin: zhuyin, hanChars: hanChars, score: score, editDistance: editDistance };
+  /* Chuẩn hoá pinyin số thanh người dùng gõ để so sánh: thường, bỏ khoảng trắng, ü/u:/v → v, thanh nhẹ 5 → bỏ */
+  function normNum(s) {
+    return String(s || '').toLowerCase().replace(/ü/g, 'v').replace(/u:/g, 'v').replace(/[\s'\-·,.]+/g, '').replace(/5/g, '').replace(/0/g, '');
+  }
+  global.Pinyin = { parse: parse, toMark: toMark, toZhuyin: toZhuyin, split: split, marks: marks, zhuyin: zhuyin, hanChars: hanChars, score: score, editDistance: editDistance, normNum: normNum };
 })(typeof window !== 'undefined' ? window : globalThis);
