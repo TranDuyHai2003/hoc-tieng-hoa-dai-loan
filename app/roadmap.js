@@ -53,9 +53,9 @@ window.PLAN = {
         { t: 'Bài 9 · Đang làm, trạng thái 著', weeks: 2, s: ['p2s9'] },
         { t: 'Bài 10 · Chợ đêm, ẩm thực', weeks: 2, s: ['p2s10'] },
         { t: 'Bài 11 · Lễ tết, văn hoá', weeks: 2, s: ['p2s11'] },
-        { t: 'Bài 12 · Mua sắm online, đổi trả hàng', weeks: 2, s: [], note: 'Buổi app sắp có.' },
-        { t: 'Bài 13 · Tai nạn, báo cảnh sát, bảo hiểm', weeks: 2, s: [], note: 'Buổi app sắp có.' },
-        { t: 'Bài 14 · Kể chuyện quá khứ (的時候, 先…再…, 後來)', weeks: 2, s: [], note: 'Buổi app sắp có.' },
+        { t: 'Bài 12 · Mua sắm online, đổi trả hàng', weeks: 2, s: ['p2s13'] },
+        { t: 'Bài 13 · Tai nạn, báo cảnh sát, bảo hiểm', weeks: 2, s: ['p2s14'] },
+        { t: 'Bài 14 · Kể chuyện quá khứ (的時候, 先…再…, 後來)', weeks: 2, s: ['p2s15'] },
         { t: 'Bài 15 · Đọc bài 200 chữ, ôn tổng', weeks: 2, s: ['p2s12'] }
       ] },
     { id: 'p3', weeks: 72, hours: 252, level: 'TOCFL Level 3 (B1)', words: '2.500 từ · 1.200 chữ', textbook: '當代中文課程 quyển 3 và 4 (mỗi quyển 12 bài, 3 tuần/bài) · phim Đài Loan phụ đề tiếng Trung · viết 100 chữ/tuần nhờ gia sư sửa',

@@ -480,7 +480,7 @@
       if (dayNow !== 1) html += '<div class="card" style="border-left:4px solid var(--warn)">💡 <b>Mẹo hôm nay:</b> ' + esc(ftip || TIPS.daily[tipIdx]) + (wtip ? '<details style="margin-top:6px"><summary>Mẹo tuần này cho người Việt</summary><p>' + esc(wtip) + '</p></details>' : '') + ' <span class="muted">(xem thêm ở tab Mẹo)</span></div>';
     }
     var u = UNIT_OF[s.id];
-    if (u) html += '<details class="card"><summary>' + esc(u.t) + (u.book ? ' · ' + esc(u.book) : '') + '</summary><p class="muted">Tuần này trong app gồm 7 ngày như thanh trên. ' + (u.extra ? esc(u.extra) : 'Nếu có sách 當代中文課程, học thêm hội thoại 2 và bài tập của bài tương ứng vào ngày 3–4, thêm từ mới vào "Thẻ của tôi".') + '</p></details>';
+    if (u) html += '<details class="card"><summary>' + esc(u.t) + (u.book ? ' · ' + esc(u.book) : '') + '</summary><p class="muted">Tuần này trong app gồm 7 ngày như thanh trên. ' + (u.extra ? esc(u.extra) : s.dialog2 || s.drills ? 'App đã có đủ hội thoại 2, bài đọc và luyện mẫu câu cho tuần này. Nếu có sách 當代中文課程, làm thêm bài tập của bài tương ứng và thêm từ mới ngoài app vào "Thẻ của tôi".' : 'Nếu có sách 當代中文課程, học thêm hội thoại 2 và bài tập của bài tương ứng vào ngày 3–4, thêm từ mới vào "Thẻ của tôi".') + '</p></details>';
     html += '<div id="step"></div>';
     VIEW.innerHTML = html;
     $$('[data-day]', VIEW).forEach(function (b) { b.addEventListener('click', function () { renderSession(+b.dataset.day); }); });

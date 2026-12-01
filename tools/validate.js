@@ -29,4 +29,19 @@ Object.keys(global.EXTRA || {}).forEach(id => {
 });
 console.log(`phases=${COURSE.length} sessions=${ids.size} vocab=${nv} sentences=${ns} radicals=${nr} extra=${nx} errors=${errors}`);
 fs.writeFileSync(path.join(__dirname, 'pairs.json'), JSON.stringify(pairs));
+// Mọi chữ Hán trong giáo trình phải có phân tích mặt chữ (app/chardecomp.js, nguồn ở tools/decomp)
+require(path.join(app, 'chardecomp.js'));
+{
+  const D = global.CHARDECOMP, R = global.RADICALS, C = global.COMPONENTS, han = /[㐀-鿿]/g, all = new Set();
+  const variant = {}; Object.keys(R).forEach(r => (R[r][2] || '').split('').forEach(v => { if (v) variant[v] = r; }));
+  JSON.stringify([COURSE, global.EXTRA]).replace(han, c => { all.add(c); return c; });
+  const miss = [...all].filter(c => !D[c]);
+  const comps = new Set(); Object.values(D).forEach(d => (d[1] || '').split('+').forEach(x => { x = x.replace('*', ''); if (x) comps.add(x); }));
+  const noName = [...comps].filter(x => !R[x] && !variant[x] && !C[x] && !D[x]);
+  const badRad = Object.keys(D).filter(c => D[c][0] && !R[D[c][0]]);
+  if (miss.length) { errors++; console.log('[MẶT CHỮ] thiếu phân tích:', miss.join('')); }
+  if (noName.length) { errors++; console.log('[MẶT CHỮ] thành phần chưa có tên:', noName.join(' ')); }
+  if (badRad.length) { errors++; console.log('[MẶT CHỮ] bộ thủ không hợp lệ:', badRad.join('')); }
+  console.log(`mặt chữ: ${Object.keys(D).length} chữ, ${all.size} chữ dùng trong giáo trình, errors=${errors}`);
+}
 process.exit(errors ? 1 : 0);
