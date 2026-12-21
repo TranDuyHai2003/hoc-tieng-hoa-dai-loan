@@ -223,6 +223,8 @@ class Recognizer(private val ctx: Context) {
     private var sr: SpeechRecognizer? = null
     private var session = 0
     private var onDeviceBroken = false
+    /** Bộ mặc định báo thiếu gói offline zh-TW khi xin "ưu tiên offline" → các lần sau nghe qua mạng */
+    private var offlineBroken = false
     private var stopRequested = false
 
     fun isAvailable(): Boolean =
@@ -272,7 +274,7 @@ class Recognizer(private val ctx: Context) {
         putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
         putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
         putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, ctx.packageName)
-        if (onDevice || settings().preferOfflineAsr) putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+        if (onDevice || (settings().preferOfflineAsr && !offlineBroken)) putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
         // người học nói chậm, hay ngập ngừng: chờ im lâu hơn mới chốt
         putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
         putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L)
@@ -315,8 +317,11 @@ class Recognizer(private val ctx: Context) {
             if (!alive()) return
             when (code) {
                 // 12 LANGUAGE_NOT_SUPPORTED, 13 LANGUAGE_UNAVAILABLE: bộ trên máy chưa có zh-TW → dùng bộ mặc định
-                12, 13 -> if (onDevice) { onDeviceBroken = true; mainHandler.post { listen() } } else emit(SrEvent.Error(
-                    "Máy chưa có gói nhận dạng tiếng Trung (Đài Loan). Vào Cài đặt → Hệ thống → Ngôn ngữ → Nhận dạng giọng nói để tải, hoặc bật mạng."))
+                // bộ mặc định được xin "ưu tiên offline" mà chưa có gói → bỏ yêu cầu đó, nghe lại qua mạng
+                12, 13 -> if (onDevice) { onDeviceBroken = true; mainHandler.post { listen() } }
+                else if (settings().preferOfflineAsr && !offlineBroken) { offlineBroken = true; mainHandler.post { listen() } }
+                else emit(SrEvent.Error(
+                    "Bộ nhận dạng giọng nói của máy chưa hỗ trợ tiếng Trung (Đài Loan). Kiểm tra mạng, hoặc cài/cập nhật ứng dụng Google rồi thử lại."))
                 SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
                     if (!heard && !stopRequested && SystemClock.elapsedRealtime() - t0 < 12000) mainHandler.postDelayed({ listen() }, 150)
                     else emit(SrEvent.NoSpeech)
