@@ -5,6 +5,10 @@ Lộ trình đầy đủ (xem [ROADMAP.md](ROADMAP.md)): 140 tuần, ~490 giờ 
 App chứa 49 **tuần học**, mỗi tuần 7 ngày; mỗi ngày là một danh sách nhiệm vụ cụ thể (ôn X thẻ đến hạn, học N từ mới, nhại M câu đạt ≥70 điểm, kiểm tra 10 câu ≥80%, nghe hiểu, tự dùng...) với tiến độ và nút Làm cho từng việc. Xong hết nhiệm vụ mới mở ngày sau; xong 7 ngày mới mở tuần sau. Thẻ nhớ dùng chung cho từ trong app lẫn từ bạn tự thêm từ sách.
 Có phát âm mẫu (giọng hệ thống), chấm điểm phát âm bằng nhận dạng giọng nói, thẻ nhớ lặp lại ngắt quãng, chú âm ㄅㄆㄇㄈ, âm Hán Việt cho từng từ, điều kiện pass từng buổi.
 
+Một tuần học: **Ngày 1** mở bài (mẹo cho người Việt, lý thuyết) rồi học từ phần 1 theo từng thẻ: nghe → Hán Việt → mặt chữ của chữ mới (bộ thủ, phần gợi âm, thứ tự nét) → đọc to → nhớ lại ngay bằng thẻ; nhại mẫu câu. **Ngày 2** từ phần 2, hội thoại (nghe cả đoạn khi chữ còn làm mờ, rồi nhại từng câu). **Ngày 3** kiểm tra từ, luyện mẫu câu thay thế, sắp xếp từ thành câu. **Ngày 4** nghe hiểu, hội thoại 2, bài đọc, kiểm tra mặt chữ. **Ngày 5** kiểm tra tổng hợp, dịch nói (nhìn nghĩa tiếng Việt, tự nói câu tiếng Hoa), tự dùng. **Thứ 7** ôn cả tuần. **Chủ nhật** nghe nhẹ.
+
+Chấm điểm nói: bấm 🎤, đợi "Đang nghe", đọc, bấm ⏹ Xong; thấy được chữ máy đang nghe ra theo thời gian thực, im lặng thì máy tự nghe lại tới ~12 giây. Máy không nhận dạng được (trình duyệt không hỗ trợ, mất mạng) thì dùng **⏺ Ghi & tự chấm**. Tab Thêm có **Kiểm tra micro** (đo âm lượng, thử nhận dạng, cách khắc phục).
+
 ## Chạy thử trên máy tính
 
 ```bash

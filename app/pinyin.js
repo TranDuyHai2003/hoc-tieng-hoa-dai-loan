@@ -87,49 +87,85 @@
   /* Lấy các chữ Hán (bỏ dấu câu) */
   function hanChars(str) { return (str.match(/[\u3007\u3400-\u9fff]/g) || []); }
 
-  /* Khoảng cách chỉnh sửa trên mảng */
-  function editDistance(a, b, eq) {
+  /* Khoảng cách chỉnh sửa trên mảng. cost(x, y) trả 0 (khớp), 0.5 (gần đúng) hoặc 1 (sai) */
+  function editDistance(a, b, eq, cost) {
+    cost = cost || function (x, y) { return eq(x, y) ? 0 : 1; };
     var m = a.length, n = b.length, dp = [], i, j;
     for (i = 0; i <= m; i++) { dp[i] = [i]; }
     for (j = 1; j <= n; j++) dp[0][j] = j;
     for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) {
-      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (eq(a[i - 1], b[j - 1]) ? 0 : 1));
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost(a[i - 1], b[j - 1]));
     }
-    /* truy vết để biết âm tiết nào của a được khớp */
-    var matched = new Array(m).fill(false), toneOk = new Array(m).fill(false);
+    /* truy vết để biết âm tiết nào của a được khớp, và khớp với âm tiết nào của b */
+    var matched = new Array(m).fill(false), near = new Array(m).fill(false), toneOk = new Array(m).fill(false), pair = new Array(m).fill(-1);
     i = m; j = n;
     while (i > 0 && j > 0) {
-      if (eq(a[i - 1], b[j - 1]) && dp[i][j] === dp[i - 1][j - 1]) { matched[i - 1] = true; toneOk[i - 1] = a[i - 1].tone === b[j - 1].tone; i--; j--; }
-      else if (dp[i][j] === dp[i - 1][j - 1] + 1) { i--; j--; }
+      var c = cost(a[i - 1], b[j - 1]);
+      if (dp[i][j] === dp[i - 1][j - 1] + c && c < 1) { if (c === 0) matched[i - 1] = true; else near[i - 1] = true; toneOk[i - 1] = a[i - 1].tone === b[j - 1].tone || a[i - 1].tone === 5 || a[i - 1].ch === b[j - 1].ch; pair[i - 1] = j - 1; i--; j--; }
+      else if (dp[i][j] === dp[i - 1][j - 1] + 1) { pair[i - 1] = j - 1; i--; j--; }
       else if (dp[i][j] === dp[i - 1][j] + 1) i--;
       else j--;
     }
-    return { dist: dp[m][n], matched: matched, toneOk: toneOk };
+    return { dist: dp[m][n], matched: matched, near: near, toneOk: toneOk, pair: pair };
   }
 
-  /* Chấm điểm: target = {hanzi, pinyin}, heard = chuỗi nhận dạng, charmap = {chữ: 'pin1'} */
+  /* Cặp âm người Việt hay lẫn: máy nghe ra âm "gần đúng" thì vẫn cho nửa điểm */
+  var NEAR_INIT = { zh: 'z', z: 'zh', ch: 'c', c: 'ch', sh: 's', s: 'sh', n: 'l', l: 'n' };
+  var NEAR_FIN = { an: 'ang', ang: 'an', en: 'eng', eng: 'en', in: 'ing', ing: 'in', ian: 'iang', iang: 'ian', uan: 'uang', uang: 'uan', 'ü': 'u', u: 'ü' };
+  function nearBase(x, y) {
+    if (!x.fin || !y.fin) return false;
+    if (x.fin === y.fin && NEAR_INIT[x.init] === y.init) return true;
+    if (x.init === y.init && NEAR_FIN[x.fin] === y.fin) return true;
+    return false;
+  }
+
+  /* Số Ả Rập trong kết quả nhận dạng → chữ Hán (máy hay trả "3個" thay vì "三個") */
+  var DIG = '零一二三四五六七八九';
+  function numHan(n) {
+    if (n < 10) return DIG[n];
+    if (n < 20) return '十' + (n % 10 ? DIG[n % 10] : '');
+    if (n < 100) return DIG[Math.floor(n / 10)] + '十' + (n % 10 ? DIG[n % 10] : '');
+    if (n < 1000) { var r = n % 100; return DIG[Math.floor(n / 100)] + '百' + (r ? (r < 10 ? '零' + DIG[r] : (r < 20 ? '一' : '') + numHan(r)) : ''); }
+    if (n < 10000) { var q = n % 1000; return DIG[Math.floor(n / 1000)] + '千' + (q ? (q < 100 ? '零' : '') + numHan(q) : ''); }
+    return String(n).split('').map(function (d) { return DIG[+d]; }).join('');
+  }
+  function normHeard(heard, targetHanzi) {
+    var t = targetHanzi || '';
+    return String(heard || '')
+      .replace(/(\d{1,2})[:：](\d{2})/g, function (_, h, m) { return numHan(+h) + '點' + (+m === 30 && t.indexOf('半') >= 0 ? '半' : +m ? numHan(+m) + (t.indexOf('分') >= 0 ? '分' : '') : ''); })
+      .replace(/(\d{4})年/g, function (_, y) { return y.split('').map(function (x) { return DIG[+x]; }).join('') + '年'; })
+      .replace(/\d+/g, function (d) { var s = d.length > 4 ? d.split('').map(function (x) { return DIG[+x]; }).join('') : numHan(+d); if (d === '2' && t.indexOf('兩') >= 0 && t.indexOf('二') < 0) s = '兩'; return s; });
+  }
+
+  /* Chấm điểm: target = {hanzi, pinyin}, heard = chuỗi nhận dạng, charmap = {chữ: 'pin1'}
+     matched[i]: 2 đúng · 1 đúng âm sai thanh · 3 gần đúng (lẫn zh/z, -n/-ng…) · 0 sai/thiếu */
   function score(target, heard, charmap) {
+    heard = normHeard(heard, target.hanzi);
     var tChars = hanChars(target.hanzi);
     var tSyl = split(target.pinyin).map(parse);
+    if (tChars.length === tSyl.length) tSyl.forEach(function (p, i) { if (p) p.ch = tChars[i]; });
     var hChars = hanChars(heard);
     if (hChars.join('') === tChars.join('')) {
-      return { score: 100, matched: tSyl.map(function () { return 2; }), heard: heard, heardPinyin: target.pinyin };
+      return { score: 100, matched: tSyl.map(function () { return 2; }), heard: heard, heardPinyin: target.pinyin, heardAt: [] };
     }
     var hSyl = hChars.map(function (c) {
       var pin = charmap && charmap[c];
-      if (!pin) return { base: c, tone: 0, raw: c };
-      var p = parse(pin); p.raw = pin; return p;
+      if (!pin) return { base: c, tone: 0, raw: c, ch: c };
+      var p = parse(pin); p.raw = pin; p.ch = c; return p;
     });
-    var eq = function (x, y) { return x.base === y.base; };
-    var r = editDistance(tSyl, hSyl, eq);
+    tSyl = tSyl.map(function (p) { return p || { base: '?', tone: 0 }; });
+    var eq = function (x, y) { return x.ch === y.ch || x.base === y.base; };
+    var cost = function (x, y) { return eq(x, y) ? 0 : nearBase(x, y) ? 0.5 : 1; };
+    var r = editDistance(tSyl, hSyl, eq, cost);
     var n = Math.max(tSyl.length, hSyl.length, 1);
     var baseHit = r.matched.filter(Boolean).length;
-    var toneHit = r.toneOk.filter(Boolean).length;
-    var sc = Math.round(70 * (1 - r.dist / n) + 30 * (toneHit / tSyl.length));
+    var toneHit = r.toneOk.filter(function (ok, i) { return ok && r.matched[i]; }).length + 0.5 * r.toneOk.filter(function (ok, i) { return ok && r.near[i]; }).length;
+    var sc = Math.round(70 * (1 - r.dist / n) + 30 * (toneHit / Math.max(1, tSyl.length)));
     if (sc < 0) sc = 0;
     return {
       score: sc, baseHit: baseHit, toneHit: toneHit, total: tSyl.length,
-      matched: tSyl.map(function (_, i) { return r.matched[i] ? (r.toneOk[i] ? 2 : 1) : 0; }),
+      matched: tSyl.map(function (_, i) { return r.matched[i] ? (r.toneOk[i] ? 2 : 1) : r.near[i] ? 3 : 0; }),
+      heardAt: tSyl.map(function (_, i) { var j = r.pair[i]; return j >= 0 && hSyl[j] ? (hSyl[j].raw ? toMark(hSyl[j].raw) : hSyl[j].base) : ''; }),
       heard: heard, heardPinyin: hSyl.map(function (p) { return p.raw ? toMark(p.raw) : p.base; }).join(' ')
     };
   }
@@ -138,5 +174,5 @@
   function normNum(s) {
     return String(s || '').toLowerCase().replace(/ü/g, 'v').replace(/u:/g, 'v').replace(/[\s'\-·,.]+/g, '').replace(/5/g, '').replace(/0/g, '');
   }
-  global.Pinyin = { parse: parse, toMark: toMark, toZhuyin: toZhuyin, split: split, marks: marks, zhuyin: zhuyin, hanChars: hanChars, score: score, editDistance: editDistance, normNum: normNum };
+  global.Pinyin = { parse: parse, toMark: toMark, toZhuyin: toZhuyin, split: split, marks: marks, zhuyin: zhuyin, hanChars: hanChars, score: score, editDistance: editDistance, normNum: normNum, normHeard: normHeard, numHan: numHan };
 })(typeof window !== 'undefined' ? window : globalThis);
