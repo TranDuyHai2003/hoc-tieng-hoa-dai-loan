@@ -244,9 +244,45 @@
     alts.forEach(function (a) { var r = P.score({ hanzi: target.hanzi, pinyin: target.pinyin }, a, CHARMAP); if (!best || r.score > best.score) best = r; });
     return best;
   }
+  /* Từ 1 âm tiết (媽, 麻, 八…): nhận dạng giọng nói đoán chữ theo tần suất nên không nghe ra thanh.
+     Chấm bằng đường cao độ (tone.js) ngay trên máy. Trả về số thanh 1–4, hoặc 0 nếu không áp dụng */
+  function toneTarget(it) {
+    var cs = P.hanChars(it.hanzi || ''), sy = P.split(it.pinyin || '');
+    if (cs.length !== 1 || sy.length !== 1) return 0;
+    var p = P.parse(sy[0]); return p && p.tone >= 1 && p.tone <= 4 ? p.tone : 0;
+  }
+  function canTone() { return !!(window.ToneCheck && ToneCheck.supported()); }
+  function canMic(it) { return srOk() || (toneTarget(it) && canTone()); }
+  function toneScore(btn, res, target, tone, onScore) {
+    var TC = window.ToneCheck, label = btn.innerHTML;
+    function reset() { btn._ctl = null; btn.innerHTML = label; btn.classList.remove('rec'); }
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    btn.innerHTML = '⏹ Xong'; btn.classList.add('rec');
+    res.innerHTML = '<p class="muted">🎙️ Đang mở micro…</p>';
+    btn._ctl = TC.record({ maxMs: 5000,
+      onStart: function () { res.innerHTML = '<p class="listen-on">🔴 Đọc to, kéo dài khoảng nửa giây: <b class="hanzi" style="font-size:22px">' + esc(target.hanzi) + '</b> ' + esc(P.marks(target.pinyin)) + '</p><div class="meter"><div class="lv"></div></div><div class="muted live">Máy chấm thanh điệu bằng cao độ giọng của bạn (không cần mạng). Đọc xong im 1 giây là tự chấm.</div>'; },
+      onLevel: function (v) { var b = $('.lv', res); if (b) b.style.width = Math.min(100, Math.round(v * 600)) + '%'; },
+      onVoice: function () { var el = $('.live', res); if (el) el.textContent = '🔉 Đã nghe thấy tiếng…'; },
+      onError: function (e) { reset(); micFails++; res.innerHTML = '<p class="listen-status">' + esc(micErrMsg(e)) + '</p>' + micHelpHtml(true); },
+      onDone: function (samples, sr, info) {
+        reset();
+        var r = info.noVoice ? null : TC.analyze(samples, sr, S.pitch);
+        if (!r) { micFails++; res.innerHTML = '<p class="listen-status">' + (info.noVoice ? 'Không nghe thấy tiếng. Đọc to hơn, để điện thoại gần miệng hơn.' : 'Chưa đo được cao độ: âm quá ngắn hoặc quá nhỏ. Đọc to, kéo dài âm khoảng nửa giây.') + '</p>' + micHelpHtml(micFails >= 2); return; }
+        micFails = 0;
+        S.pitch = S.pitch || { sum: 0, n: 0 }; if (S.pitch.n >= 30) { S.pitch.sum *= 29 / 30; S.pitch.n = 29; } S.pitch.sum += r.mean; S.pitch.n++; save();
+        var sc = TC.grade(r, tone), cls = sc >= 85 ? 'good' : sc >= 70 ? 'mid' : 'low', url = URL.createObjectURL(TC.wav(samples, sr));
+        res.innerHTML = '<div class="row"><div class="score ' + cls + '">' + sc + '</div><div class="grow"><b>' + (sc >= 70 ? (r.tone === tone ? '✅ ' : '🙂 ') : '❌ ') + esc(TC.feedback(r, tone)) + '</b></div></div>' +
+          '<canvas class="tone-cv" width="300" height="120"></canvas><div class="muted" style="font-size:13px">Nét đứt xám: hình ' + esc(TC.NAME[tone]) + ' cần đọc · Nét liền: giọng của bạn.</div>' +
+          '<div class="row" style="margin-top:6px"><audio controls src="' + url + '" style="max-width:100%"></audio><button class="btn sm" data-say="' + esc(target.hanzi) + '">🔊 Nghe mẫu</button></div>' +
+          '<div class="note muted">Máy chỉ chấm thanh điệu. Phụ âm và vần: nghe lại bản ghi và so với mẫu.</div>';
+        TC.draw($('.tone-cv', res), r, tone);
+        if (onScore) onScore({ score: sc, tone: r.tone });
+      } });
+  }
   /* Bấm 🎤 để nói, bấm lần nữa (⏹ Xong) để chốt. res: ô hiện trạng thái/kết quả */
   function micScore(btn, res, target, onScore) {
     if (btn._ctl) { btn._ctl.stop(); return; }
+    var tt = toneTarget(target); if (tt && canTone()) return toneScore(btn, res, target, tt, onScore);
     var label = btn.innerHTML;
     function reset() { btn._ctl = null; btn.innerHTML = label; btn.classList.remove('rec'); }
     res.innerHTML = '<p class="muted">🎙️ Đang mở micro…</p>';
@@ -715,7 +751,7 @@
       var v = vs[i], word = v.hanzi.split(/[\s\/(]/)[0], nc = newCharsOf(v);
       var h = '<div class="card wstep"><div class="row"><div class="grow muted">Từ ' + (i + 1) + '/' + vs.length + '</div></div><div class="dots">' + vs.map(function (_, k) { return '<span class="' + (k === i ? 'on' : k < i ? 'done' : '') + '"></span>'; }).join('') + '</div>' +
         '<div class="hanzi huge">' + esc(v.hanzi) + '</div><div class="center">' + pinyinHtml(v.pinyin, 'show') + (v.hv ? '<div class="hv" style="font-size:16px">Hán Việt: ' + esc(v.hv) + '</div>' : '') + '<div class="meaning" style="font-size:20px;margin-top:4px">' + esc(v.vi) + '</div>' + (v.note ? '<div class="note">' + esc(v.note) + '</div>' : '') +
-        '<div class="row" style="justify-content:center;margin-top:8px">' + speakerBtns(word) + (srOk() ? '<button class="btn sm" id="w-mic">🎤 Đọc thử</button>' : '') + '<button class="btn sm" id="w-rec">⏺ Ghi & nghe lại</button></div></div><div class="result" id="w-res"></div>' +
+        '<div class="row" style="justify-content:center;margin-top:8px">' + speakerBtns(word) + (canMic({ hanzi: word, pinyin: v.pinyin }) ? '<button class="btn sm" id="w-mic">🎤 Đọc thử</button>' : '') + '<button class="btn sm" id="w-rec">⏺ Ghi & nghe lại</button></div></div><div class="result" id="w-res"></div>' +
         '<h3 style="margin:12px 0 4px">🔍 Mặt chữ' + (nc.length ? ': ' + nc.length + ' chữ mới' : '') + '</h3>' + (nc.length ? '' : '<p class="muted" style="margin:0">Các chữ trong từ này bạn đã học, chỉ cần nhận lại.</p>') +
         '<div class="cp" style="border-top:0;margin-top:0">' + charPanelHtml(word, v.hv, s.index, nc) + '</div>' +
         '<div class="row" style="margin-top:12px">' + (i ? '<button class="btn" id="w-prev">← Trước</button>' : '') + '<button class="btn primary grow" id="w-next">' + (i + 1 < vs.length ? 'Tiếp →' : '✓ Xong lượt xem · Nhớ lại bằng thẻ') + '</button></div></div>';
@@ -879,7 +915,7 @@
           : text + '<div class="meaning">' + esc(it.vi) + '</div>' + (it.note ? '<div class="note">' + esc(it.note) + '</div>' : '')) + '</div>' +
         '<div style="text-align:center"><span class="badge ' + cls + '">' + (best ? best + ' đ' : '–') + '</span></div></div>' +
         '<div class="row" style="margin-top:8px">' + (recall ? '<button class="btn sm" data-ans="' + it.key + '">👁 Xem đáp án</button>' : speakerBtns(it.hanzi)) +
-        (srOk() ? '<button class="btn primary sm" data-mic="' + it.key + '">🎤 Chấm điểm</button>' : '') + '<button class="btn sm" data-rec="' + it.key + '">⏺ Ghi & tự chấm</button></div>' +
+        (canMic(it) ? '<button class="btn primary sm" data-mic="' + it.key + '">🎤 Chấm điểm</button>' : '') + '<button class="btn sm" data-rec="' + it.key + '">⏺ Ghi & tự chấm</button></div>' +
         '<div class="result" id="res-' + it.key + '"></div></div>';
     });
     html += '</div>';
@@ -1116,7 +1152,8 @@
     setTitle('Luyện âm');
     var html = '<div class="card"><b>Luyện tự do</b><p class="muted">Dán bất kỳ câu tiếng Hoa nào (tin nhắn của sếp, biển hiệu, lời bài hát). Máy đọc mẫu, bạn đọc theo và chấm điểm.</p><textarea id="free" rows="3" placeholder="Ví dụ: 我今天很忙，但是很開心。"></textarea>' +
       '<div class="row" style="margin-top:8px"><button class="btn" id="free-say">🔊 Nghe</button><button class="btn" id="free-slow">🐢 Chậm</button><button class="btn primary" id="free-mic" ' + (srOk() ? '' : 'disabled') + '>🎤 Chấm điểm</button></div><div id="free-pin" class="pinyin show" style="margin-top:6px"></div><div id="free-res"></div></div>';
-    html += '<div class="card"><b>Thanh điệu</b><div class="grid">' + ['媽 mā', '麻 má', '馬 mǎ', '罵 mà', '媽 ma'].map(function (x, i) { var h = x.split(' ')[0]; return '<button data-say="' + h + '"><b>' + x.split(' ')[1] + '</b><small>' + (i < 4 ? 'thanh ' + (i + 1) : 'nhẹ') + '</small></button>'; }).join('') + '</div></div>';
+    html += '<div class="card"><b>Thanh điệu</b><div class="grid">' + ['媽 mā', '麻 má', '馬 mǎ', '罵 mà', '媽 ma'].map(function (x, i) { var h = x.split(' ')[0]; return '<button data-say="' + h + '"><b>' + x.split(' ')[1] + '</b><small>' + (i < 4 ? 'thanh ' + (i + 1) : 'nhẹ') + '</small></button>'; }).join('') + '</div>' +
+      (canTone() ? '<p class="muted" style="margin-top:10px"><b>Đọc thử từng thanh, máy vẽ đường cao độ giọng bạn</b> (không cần mạng):</p><div class="row">' + [['媽', 'ma1'], ['麻', 'ma2'], ['馬', 'ma3'], ['罵', 'ma4']].map(function (x, i) { return '<button class="btn sm" data-tmic="' + i + '">🎤 ' + x[0] + ' ' + P.marks(x[1]) + '</button>'; }).join('') + '</div><div id="tone-res"></div>' : '') + '</div>';
     html += '<div class="card"><b>Thanh mẫu (phụ âm đầu)</b><p class="muted">Bấm để nghe. Ghi chú so với tiếng Việt.</p><div class="grid">' + INITIALS.map(function (x) { return '<button data-say="' + x[1] + '" title="' + esc(x[3]) + '"><b>' + x[0] + '</b><small>' + x[1] + ' ' + x[2] + '</small></button>'; }).join('') + '</div><p class="muted" style="margin-top:8px">' + INITIALS.map(function (x) { return '<b>' + x[0] + '</b> ' + x[3]; }).join(' · ') + '</p></div>';
     html += '<div class="card"><b>Vận mẫu (vần)</b><div class="grid">' + FINALS.map(function (x) { return '<button data-say="' + x[1] + '"><b>' + x[0] + '</b><small>' + x[1] + ' ' + x[2] + '</small></button>'; }).join('') + '</div></div>';
     html += '<div class="card"><b>Lỗi người Việt hay mắc</b><div class="theory">• b, d, g đọc thành b, đ rung của tiếng Việt → phải đọc như p, t, c không rung.\n• shi đọc thành si → cong lưỡi lên.\n• Thanh 1 không đủ cao; thanh 4 rơi chưa đủ mạnh.\n• e đọc thành "e" tiếng Việt → phải là "ơ".\n• ü không chu môi → thành u.\n• -n và -ng lẫn nhau (an/ang, en/eng, in/ing).</div></div>';
@@ -1124,6 +1161,7 @@
     var ta = $('#free'); try { ta.value = localStorage.getItem('twlearn_free') || ''; } catch (e) { }
     function upd() { try { localStorage.setItem('twlearn_free', ta.value); } catch (e) { } $('#free-pin').textContent = P.hanChars(ta.value).map(function (c) { return CHARMAP[c] ? P.toMark(CHARMAP[c]) : c; }).join(' '); }
     ta.addEventListener('input', upd); upd();
+    $$('[data-tmic]', VIEW).forEach(function (b) { b.addEventListener('click', function () { var x = [['媽', 'ma1'], ['麻', 'ma2'], ['馬', 'ma3'], ['罵', 'ma4']][+b.dataset.tmic]; micScore(b, $('#tone-res'), { key: 'tone', hanzi: x[0], pinyin: x[1] }, function () { logActivity(); }); }); });
     $('#free-say').addEventListener('click', function () { if (ta.value.trim()) speak(ta.value); });
     $('#free-slow').addEventListener('click', function () { if (ta.value.trim()) speak(ta.value, true); });
     $('#free-mic').addEventListener('click', function () {

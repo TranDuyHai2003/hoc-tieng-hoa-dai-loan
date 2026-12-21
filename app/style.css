@@ -128,3 +128,5 @@ details summary { cursor: pointer; font-weight: 600; }
 .order-bank button[disabled] { opacity: .25; }
 .cp-mini { flex-wrap: wrap; } .cp-mini > .cp { flex-basis: 100%; }
 .row > .cp { flex-basis: 100%; }
+.tone-cv { width: 100%; max-width: 300px; height: auto; display: block; margin: 6px 0; background: var(--primary-soft); border-radius: 8px; }
+.meter > .lv { height: 100%; width: 0; background: var(--ok); transition: width .08s; }
