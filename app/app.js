@@ -258,11 +258,14 @@
     function reset() { btn._ctl = null; btn.innerHTML = label; btn.classList.remove('rec'); }
     if (window.speechSynthesis) speechSynthesis.cancel();
     btn.innerHTML = '⏹ Xong'; btn.classList.add('rec');
-    res.innerHTML = '<p class="muted">🎙️ Đang mở micro…</p>';
+    var ref = S.pitch && S.pitch.n >= 6 ? S.pitch.sum / S.pitch.n : null, pts = [], raf = 0;
+    var legend = '<div class="tone-legend"><span class="lg-tpl"></span> mẫu ' + esc(TC.NAME[tone]) + ' <span class="lg-me"></span> giọng bạn</div>';
+    res.innerHTML = '<p class="muted">🎙️ Đang mở micro…</p><canvas class="tone-cv live-cv" width="320" height="150"></canvas>' + legend;
+    TC.drawLive($('.live-cv', res), pts, tone, ref);
     btn._ctl = TC.record({ maxMs: 5000,
-      onStart: function () { res.innerHTML = '<p class="listen-on">🔴 Đọc to, kéo dài khoảng nửa giây: <b class="hanzi" style="font-size:22px">' + esc(target.hanzi) + '</b> ' + esc(P.marks(target.pinyin)) + '</p><div class="meter"><div class="lv"></div></div><div class="muted live">Máy chấm thanh điệu bằng cao độ giọng của bạn (không cần mạng). Đọc xong im 1 giây là tự chấm.</div>'; },
-      onLevel: function (v) { var b = $('.lv', res); if (b) b.style.width = Math.min(100, Math.round(v * 600)) + '%'; },
-      onVoice: function () { var el = $('.live', res); if (el) el.textContent = '🔉 Đã nghe thấy tiếng…'; },
+      onStart: function () { var p = $('p', res); if (p) { p.className = 'listen-on'; p.innerHTML = '🔴 Đọc to, kéo dài khoảng nửa giây: <b class="hanzi" style="font-size:22px">' + esc(target.hanzi) + '</b> ' + esc(P.marks(target.pinyin)) + ' · đưa đường xanh bám theo nét đứt'; } },
+      onPitch: function (p) { pts = pts.concat(p); if (!raf) raf = requestAnimationFrame(function () { raf = 0; var cv = $('.live-cv', res); if (cv) TC.drawLive(cv, pts, tone, ref); }); },
+      onVoice: function () { },
       onError: function (e) { reset(); micFails++; res.innerHTML = '<p class="listen-status">' + esc(micErrMsg(e)) + '</p>' + micHelpHtml(true); },
       onDone: function (samples, sr, info) {
         reset();
@@ -272,10 +275,11 @@
         S.pitch = S.pitch || { sum: 0, n: 0 }; if (S.pitch.n >= 30) { S.pitch.sum *= 29 / 30; S.pitch.n = 29; } S.pitch.sum += r.mean; S.pitch.n++; save();
         var sc = TC.grade(r, tone), cls = sc >= 85 ? 'good' : sc >= 70 ? 'mid' : 'low', url = URL.createObjectURL(TC.wav(samples, sr));
         res.innerHTML = '<div class="row"><div class="score ' + cls + '">' + sc + '</div><div class="grow"><b>' + (sc >= 70 ? (r.tone === tone ? '✅ ' : '🙂 ') : '❌ ') + esc(TC.feedback(r, tone)) + '</b></div></div>' +
-          '<canvas class="tone-cv" width="300" height="120"></canvas><div class="muted" style="font-size:13px">Nét đứt xám: hình ' + esc(TC.NAME[tone]) + ' cần đọc · Nét liền: giọng của bạn.</div>' +
+          '<div class="tone-pair"><div><div class="muted" style="font-size:13px">Khi đọc (thời gian thật)</div><canvas class="tone-cv live-cv" width="320" height="150"></canvas></div>' +
+          '<div><div class="muted" style="font-size:13px">So hình dạng (đã căn theo độ dài)</div><canvas class="tone-cv fin-cv" width="320" height="150"></canvas></div></div>' + legend +
           '<div class="row" style="margin-top:6px"><audio controls src="' + url + '" style="max-width:100%"></audio><button class="btn sm" data-say="' + esc(target.hanzi) + '">🔊 Nghe mẫu</button></div>' +
           '<div class="note muted">Máy chỉ chấm thanh điệu. Phụ âm và vần: nghe lại bản ghi và so với mẫu.</div>';
-        TC.draw($('.tone-cv', res), r, tone);
+        TC.drawLive($('.live-cv', res), pts, tone, ref); TC.draw($('.fin-cv', res), r, tone);
         if (onScore) onScore({ score: sc, tone: r.tone });
       } });
   }

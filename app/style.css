@@ -130,3 +130,8 @@ details summary { cursor: pointer; font-weight: 600; }
 .row > .cp { flex-basis: 100%; }
 .tone-cv { width: 100%; max-width: 300px; height: auto; display: block; margin: 6px 0; background: var(--primary-soft); border-radius: 8px; }
 .meter > .lv { height: 100%; width: 0; background: var(--ok); transition: width .08s; }
+.tone-pair { display: flex; flex-wrap: wrap; gap: 8px; }
+.tone-pair > div { flex: 1 1 260px; }
+.tone-legend { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tone-legend span { display: inline-block; width: 22px; height: 0; border-top: 4px dashed #9ca3af; }
+.tone-legend span.lg-me { border-top: 4px solid #2563eb; margin-left: 10px; }

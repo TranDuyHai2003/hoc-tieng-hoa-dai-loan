@@ -10,25 +10,49 @@
     for (var i = 0; i < n; i++) { var s = 0; for (var k = 0; k < f; k++) s += x[i * f + k]; y[i] = s / f; }
     return { x: y, sr: sr / f };
   }
+  function params(fs) { return { W: Math.round(0.035 * fs), H: Math.round(0.01 * fs), minLag: Math.floor(fs / 480), maxLag: Math.ceil(fs / 65) }; }
+  /* YIN cho một khung bắt đầu tại st */
+  function yinAt(x, st, fs, q, diff, cm) {
+    var W = q.W, minLag = q.minLag, maxLag = q.maxLag, e = 0, i, tau;
+    for (i = 0; i < W; i++) e += x[st + i] * x[st + i];
+    for (tau = 1; tau <= maxLag; tau++) { var s = 0; for (var j = 0; j < W; j++) { var v = x[st + j] - x[st + j + tau]; s += v * v; } diff[tau] = s; }
+    var run = 0; cm[0] = 1;
+    for (tau = 1; tau <= maxLag; tau++) { run += diff[tau]; cm[tau] = run > 0 ? diff[tau] * tau / run : 1; }
+    var best = -1, bv = 1;
+    for (tau = minLag; tau <= maxLag; tau++) if (cm[tau] < 0.15) { while (tau + 1 <= maxLag && cm[tau + 1] < cm[tau]) tau++; best = tau; bv = cm[tau]; break; }
+    if (best < 0) for (tau = minLag; tau <= maxLag; tau++) if (cm[tau] < bv) { bv = cm[tau]; best = tau; }
+    var f0 = 0;
+    if (best > minLag && best < maxLag) { var a = cm[best - 1], b = cm[best], c = cm[best + 1], den = a - 2 * b + c; f0 = fs / (best + (den ? 0.5 * (a - c) / den : 0)); }
+    return { f0: f0, ap: bv, rms: Math.sqrt(e / W) };
+  }
   function track(samples, sr) {
-    var d = downsample(samples, sr, 12000), x = d.x, fs = d.sr;
-    var W = Math.round(0.035 * fs), H = Math.round(0.01 * fs), minLag = Math.floor(fs / 480), maxLag = Math.ceil(fs / 65);
-    var diff = new Float32Array(maxLag + 1), cm = new Float32Array(maxLag + 1), frames = [];
-    for (var st = 0; st + W + maxLag < x.length; st += H) {
-      var e = 0, i, tau;
-      for (i = 0; i < W; i++) e += x[st + i] * x[st + i];
-      var rms = Math.sqrt(e / W);
-      for (tau = 1; tau <= maxLag; tau++) { var s = 0; for (var j = 0; j < W; j++) { var v = x[st + j] - x[st + j + tau]; s += v * v; } diff[tau] = s; }
-      var run = 0; cm[0] = 1;
-      for (tau = 1; tau <= maxLag; tau++) { run += diff[tau]; cm[tau] = run > 0 ? diff[tau] * tau / run : 1; }
-      var best = -1, bv = 1;
-      for (tau = minLag; tau <= maxLag; tau++) if (cm[tau] < 0.15) { while (tau + 1 <= maxLag && cm[tau + 1] < cm[tau]) tau++; best = tau; bv = cm[tau]; break; }
-      if (best < 0) for (tau = minLag; tau <= maxLag; tau++) if (cm[tau] < bv) { bv = cm[tau]; best = tau; }
-      var f0 = 0;
-      if (best > minLag && best < maxLag) { var a = cm[best - 1], b = cm[best], c = cm[best + 1], den = a - 2 * b + c; f0 = fs / (best + (den ? 0.5 * (a - c) / den : 0)); }
-      frames.push({ f0: f0, ap: bv, rms: rms });
-    }
+    var d = downsample(samples, sr, 12000), x = d.x, fs = d.sr, q = params(fs);
+    var diff = new Float32Array(q.maxLag + 1), cm = new Float32Array(q.maxLag + 1), frames = [];
+    for (var st = 0; st + q.W + q.maxLag < x.length; st += q.H) frames.push(yinAt(x, st, fs, q, diff, cm));
     return frames;
+  }
+  /* Đo cao độ theo thời gian thực: đẩy từng khối âm thanh vào, nhận các điểm {t (ms), st (nửa cung so với 100 Hz) hoặc null} */
+  function live(sr) {
+    var f = Math.max(1, Math.floor(sr / 12000)), fs = sr / f, q = params(fs), diff = new Float32Array(q.maxLag + 1), cm = new Float32Array(q.maxLag + 1);
+    var buf = new Float32Array(0), base = 0, pos = 0, rem = [], maxR = 0, prev = null;
+    return function push(block) {
+      var all = rem.concat(Array.prototype.slice.call(block)), n = Math.floor(all.length / f), y = new Float32Array(n);
+      for (var i = 0; i < n; i++) { var s = 0; for (var k = 0; k < f; k++) s += all[i * f + k]; y[i] = s / f; }
+      rem = all.slice(n * f);
+      var nb = new Float32Array(buf.length + n); nb.set(buf); nb.set(y, buf.length); buf = nb;
+      var out = [];
+      while (pos - base + q.W + q.maxLag <= buf.length) {
+        var fr = yinAt(buf, pos - base, fs, q, diff, cm); if (fr.rms > maxR) maxR = fr.rms;
+        var st = null;
+        if (fr.f0 >= 65 && fr.f0 <= 480 && fr.ap < 0.3 && fr.rms > Math.max(0.004, maxR * 0.15)) {
+          st = 12 * Math.log(fr.f0 / 100) / Math.LN2;
+          if (prev !== null && Math.abs(st - prev) > 7) { if (Math.abs(st - 12 - prev) < 4) st -= 12; else if (Math.abs(st + 12 - prev) < 4) st += 12; else st = null; }
+        }
+        prev = st; out.push({ t: pos / fs * 1000, st: st }); pos += q.H;
+      }
+      var drop = pos - base - 1; if (drop > 0) { buf = buf.slice(drop); base += drop; }
+      return out;
+    };
   }
 
   /* ---------- Lấy đoạn hữu thanh dài nhất, đổi sang nửa cung, làm mượt ---------- */
@@ -131,7 +155,7 @@
   function supported() { return !!(global.navigator && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (global.AudioContext || global.webkitAudioContext)); }
   function record(opts) {
     var done = false, ctl = { stop: function () { finish(); }, cancel: function () { done = true; cleanup(); } }, stream, ac, src, proc, chunks = [], sr = 48000;
-    var n = 0, floor = 0, voiceAt = -1, quietMs = 0, startT = Date.now(), maxMs = opts.maxMs || 5000;
+    var lt = null, n = 0, floor = 0, voiceAt = -1, quietMs = 0, startT = Date.now(), maxMs = opts.maxMs || 5000;
     function cleanup() { try { proc && proc.disconnect(); src && src.disconnect(); } catch (e) { } if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); if (ac && ac.state !== 'closed') ac.close(); }
     function finish(noVoice) {
       if (done) return; done = true; cleanup();
@@ -143,11 +167,12 @@
       if (done) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
       stream = s; var AC = global.AudioContext || global.webkitAudioContext; ac = new AC(); sr = ac.sampleRate;
       if (ac.resume) ac.resume();
-      src = ac.createMediaStreamSource(s); proc = ac.createScriptProcessor(2048, 1, 1);
+      src = ac.createMediaStreamSource(s); proc = ac.createScriptProcessor(2048, 1, 1); lt = live(sr);
       proc.onaudioprocess = function (e) {
         if (done) return;
         var x = e.inputBuffer.getChannelData(0), c = new Float32Array(x), sum = 0; for (var i = 0; i < c.length; i++) sum += c[i] * c[i];
         var rms = Math.sqrt(sum / c.length), blockMs = 1000 * c.length / sr; chunks.push(c); n++;
+        var pts = lt(c); if (opts.onPitch && pts.length) opts.onPitch(pts);
         if (n <= 4) { floor = (floor * (n - 1) + rms) / n; if (opts.onStart && n === 4) opts.onStart(); return; }
         if (opts.onLevel) opts.onLevel(rms);
         var on = Math.max(0.012, floor * 3), off = Math.max(0.006, floor * 1.8);
@@ -179,5 +204,29 @@
     if (r) { var pts = r.pts.map(function (v) { return v - r.mean; }); g.strokeStyle = r.tone === target ? '#16a34a' : '#dc2626'; g.lineWidth = 4; g.beginPath(); pts.forEach(function (v, i) { var X = x(i, pts.length), Y = y(Math.max(lo, Math.min(hi, v))); if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.stroke(); }
   }
 
-  global.ToneCheck = { track: track, contour: contour, analyze: analyze, grade: grade, near: near, feedback: feedback, record: record, supported: supported, wav: wav, draw: draw, NAME: NAME };
+  /* Đồ thị thời gian thực: đường giọng đang đọc (xanh) trên mẫu thanh cần đọc (nét đứt), trục ngang là thời gian thật.
+     ref: độ cao giọng thường của người học (nửa cung), nếu chưa có thì đặt mẫu theo giọng đang đọc */
+  var LEVEL = { 1: 3, 2: 1, 3: -2.5, 4: 0.5 }; /* độ cao trung bình của từng thanh so với giọng thường (thang 5 độ của Triệu Nguyên Nhậm, ~2 nửa cung mỗi độ) */
+  function drawLive(canvas, pts, target, ref) {
+    var g = canvas.getContext('2d'), W = canvas.width, Hh = canvas.height;
+    g.clearRect(0, 0, W, Hh);
+    var voiced = pts.filter(function (p) { return p.st !== null; }), t0 = voiced.length ? voiced[0].t : (pts.length ? pts[pts.length - 1].t : 0);
+    var tEnd = voiced.length ? voiced[voiced.length - 1].t : t0, span = Math.max(1200, tEnd - t0 + 300), x0 = t0 - 120;
+    var center = ref !== null && ref !== undefined ? ref : (voiced.length ? median(voiced.map(function (p) { return p.st; })) : null);
+    var mid = center === null ? 0 : center, lo = mid - 9, hi = mid + 9;
+    var X = function (t) { return 6 + (t - x0) / span * (W - 12); }, Y = function (v) { return Hh - 6 - (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * (Hh - 12); };
+    g.strokeStyle = 'rgba(128,128,128,.22)'; g.lineWidth = 1; for (var k = -8; k <= 8; k += 4) { g.beginPath(); g.moveTo(0, Y(mid + k)); g.lineTo(W, Y(mid + k)); g.stroke(); }
+    /* mẫu: trải theo độ dài bạn đang đọc (tối thiểu 0,5 giây) */
+    var dur = Math.max(500, tEnd - t0), tp = TPL[target], off = ref !== null && ref !== undefined ? ref + LEVEL[target] : (voiced.length ? voiced.reduce(function (a, p) { return a + p.st; }, 0) / voiced.length : mid + LEVEL[target]);
+    if (center !== null || !voiced.length) {
+      g.setLineDash([7, 6]); g.strokeStyle = '#9ca3af'; g.lineWidth = 5; g.beginPath();
+      tp.forEach(function (v, i) { var px = X(t0 + i / (tp.length - 1) * dur), py = Y(off + v); if (i) g.lineTo(px, py); else g.moveTo(px, py); }); g.stroke(); g.setLineDash([]);
+    }
+    /* giọng của bạn */
+    g.strokeStyle = '#2563eb'; g.lineWidth = 4; g.lineJoin = 'round'; var on = false;
+    g.beginPath(); pts.forEach(function (p) { if (p.st === null) { on = false; return; } var px = X(p.t), py = Y(p.st); if (on) g.lineTo(px, py); else { g.moveTo(px, py); on = true; } }); g.stroke();
+    if (voiced.length) { var lp = voiced[voiced.length - 1]; g.fillStyle = '#2563eb'; g.beginPath(); g.arc(X(lp.t), Y(lp.st), 5, 0, 7); g.fill(); }
+    else { g.fillStyle = '#6b7280'; g.font = '14px sans-serif'; g.fillText('Bắt đầu đọc…', 12, 18); }
+  }
+  global.ToneCheck = { track: track, contour: contour, analyze: analyze, grade: grade, near: near, feedback: feedback, record: record, supported: supported, wav: wav, draw: draw, drawLive: drawLive, live: live, NAME: NAME };
 })(typeof window !== 'undefined' ? window : globalThis);
