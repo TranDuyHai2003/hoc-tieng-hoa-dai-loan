@@ -1,0 +1,4431 @@
+{
+ "version": 1,
+ "intro": "Người Việt có lợi thế lớn: đã quen thanh điệu và có nhiều âm gần giống. Phần khó là các âm 'giống mà khác': bật hơi, lưỡi cong, ü, e, và độ cao của thanh 1. Mỗi âm có sơ đồ vị trí lưỡi, cách đọc, so sánh với tiếng Việt và ví dụ để nghe, nhại, chấm điểm.",
+ "tonesIntro": "Mức cao độ ghi theo thang 5 bậc (1 thấp nhất, 5 cao nhất, 3 là giọng nói thường). Đường liền màu là hình dạng thanh; khi luyện, đường đứt là mẫu và đường liền màu xanh là giọng bạn.",
+ "initialsIntro": "21 thanh mẫu (phụ âm đầu), xếp theo chỗ đặt lưỡi. Bấm vào một âm để xem lưỡi đặt ở đâu, có bật hơi không, so với tiếng Việt.",
+ "finalsIntro": "Vận mẫu (vần). Chú ý các vần viết tắt (iu = iou, ui = uei, un = uen) và chữ u sau j q x y là ü.",
+ "sandhiIntro": "Biến điệu: thanh thay đổi khi đứng cạnh nhau. Pinyin và từ điển ghi thanh gốc, khi nói phải đổi.",
+ "mistakesIntro": "Những lỗi người Việt hay mắc nhất, xếp theo mức độ ảnh hưởng tới việc người Đài nghe hiểu.",
+ "zhuyin": "Ở Đài Loan trẻ em học chú âm (注音符號, 'ㄅㄆㄇ') thay cho pinyin: 37 ký hiệu và 4 dấu thanh (ˊ ˇ ˋ ˙; thanh 1 không ghi dấu, thanh nhẹ ghi chấm ˙ đặt trước). Chú âm in bên phải chữ Hán trong sách thiếu nhi, và là cách gõ chữ phổ biến nhất trên điện thoại ở Đài Loan. Âm tiết zi ci si zhi chi shi ri chỉ viết bằng một ký hiệu phụ âm (四 = ㄙˋ).",
+ "tones": [
+  {
+   "tone": 1,
+   "name": "Thanh 1",
+   "mark": "ā",
+   "zy": "(không ghi dấu)",
+   "chao": "55",
+   "shape": "cao, phẳng",
+   "how": "Giữ giọng ở mức cao thoải mái của bạn và giữ phẳng như hát một nốt dài. Không lên, không xuống ở cuối.",
+   "vi": "Gần thanh ngang (không dấu) của tiếng Việt nhưng CAO hơn hẳn: cỡ giọng khi gọi to 'Ơi…!' kéo dài.",
+   "mistake": "Đọc thấp như thanh ngang tiếng Việt nên người nghe dễ nhầm sang thanh 4 hoặc thanh nhẹ; rơi giọng ở cuối khi đọc chậm.",
+   "tw": "Chú âm không ghi dấu cho thanh 1 (ㄇㄚ = mā). Người Đài đọc thanh 1 hơi thấp hơn giọng Bắc Kinh một chút, nhưng vẫn cao và phẳng.",
+   "ex": [
+    {
+     "h": "媽",
+     "p": "ma1",
+     "vi": "mẹ"
+    },
+    {
+     "h": "天",
+     "p": "tian1",
+     "vi": "trời"
+    },
+    {
+     "h": "喝",
+     "p": "he1",
+     "vi": "uống"
+    },
+    {
+     "h": "書",
+     "p": "shu1",
+     "vi": "sách"
+    }
+   ]
+  },
+  {
+   "tone": 2,
+   "name": "Thanh 2",
+   "mark": "á",
+   "zy": "ˊ",
+   "chao": "35",
+   "shape": "đi lên",
+   "how": "Bắt đầu ở giữa giọng rồi đi lên đều, dứt khoát tới cao. Như khi hỏi lại 'Hả?' ngạc nhiên.",
+   "vi": "Gần dấu SẮC, nhưng trơn và dài hơn, không căng cổ họng.",
+   "mistake": "Xuống trước rồi mới lên (giống dấu hỏi) nên lẫn với thanh 3; hoặc lên không đủ cao.",
+   "tw": "Thanh 2 của người Đài thường có đoạn đầu hơi trũng rồi mới lên; vì vậy hãy giữ phần cuối đi lên thật rõ để không lẫn với thanh 3.",
+   "ex": [
+    {
+     "h": "麻",
+     "p": "ma2",
+     "vi": "tê"
+    },
+    {
+     "h": "人",
+     "p": "ren2",
+     "vi": "người"
+    },
+    {
+     "h": "來",
+     "p": "lai2",
+     "vi": "đến"
+    },
+    {
+     "h": "學",
+     "p": "xue2",
+     "vi": "học"
+    }
+   ]
+  },
+  {
+   "tone": 3,
+   "name": "Thanh 3",
+   "mark": "ǎ",
+   "zy": "ˇ",
+   "chao": "214 (thường chỉ 21)",
+   "shape": "thấp, trũng",
+   "how": "Hạ giọng xuống thấp nhất, hơi trầm khàn. Đọc riêng một chữ thì có thể lên lại nhẹ ở cuối. Trong câu (trước thanh 1, 2, 4, nhẹ) chỉ đọc nửa đầu: thấp, trầm, không lên.",
+   "vi": "Đọc riêng gần dấu HỎI (xuống rồi lên) nhưng thấp hơn. Nửa thanh 3 trong câu gần dấu HUYỀN kéo thấp xuống, không tắc họng như dấu nặng.",
+   "mistake": "Đọc đủ xuống-lên ở mọi chỗ khiến câu nghe như hát; đọc giống thanh 2; quên biến điệu 3 + 3.",
+   "tw": "Người Đài rất hay đọc thanh 3 chỉ thấp-trũng (21), ít khi lên lại kể cả cuối câu. Máy chấm chấp nhận cả hai kiểu.",
+   "ex": [
+    {
+     "h": "馬",
+     "p": "ma3",
+     "vi": "ngựa"
+    },
+    {
+     "h": "好",
+     "p": "hao3",
+     "vi": "tốt"
+    },
+    {
+     "h": "我",
+     "p": "wo3",
+     "vi": "tôi"
+    },
+    {
+     "h": "有",
+     "p": "you3",
+     "vi": "có"
+    }
+   ]
+  },
+  {
+   "tone": 4,
+   "name": "Thanh 4",
+   "mark": "à",
+   "zy": "ˋ",
+   "chao": "51",
+   "shape": "rơi mạnh",
+   "how": "Bắt đầu cao (như thanh 1) rồi rơi nhanh, dứt khoát xuống đáy, như ra lệnh 'Đi!' hay quát 'Không!'.",
+   "vi": "Giống dấu HUYỀN nhưng bắt đầu rất cao và rơi nhanh; khác dấu NẶNG ở chỗ không tắc họng, không cụt.",
+   "mistake": "Bắt đầu thấp nên rơi không đủ, nghe như thanh nhẹ hoặc thanh 1; đọc như dấu nặng bị tắc họng.",
+   "tw": "Trong khẩu ngữ Đài Loan thanh 4 thường ngắn và nhẹ hơn giọng Bắc Kinh, nhưng vẫn phải rơi rõ.",
+   "ex": [
+    {
+     "h": "罵",
+     "p": "ma4",
+     "vi": "mắng"
+    },
+    {
+     "h": "是",
+     "p": "shi4",
+     "vi": "là"
+    },
+    {
+     "h": "去",
+     "p": "qu4",
+     "vi": "đi"
+    },
+    {
+     "h": "謝",
+     "p": "xie4",
+     "vi": "cảm ơn"
+    }
+   ]
+  },
+  {
+   "tone": 5,
+   "name": "Thanh nhẹ",
+   "mark": "a",
+   "zy": "˙ (chấm đặt TRƯỚC)",
+   "chao": "ngắn",
+   "shape": "ngắn, nhẹ",
+   "how": "Ngắn, nhẹ, không nhấn. Độ cao tuỳ thanh đứng trước: sau thanh 1 và 2 thì hơi thấp, sau thanh 3 thì hơi cao, sau thanh 4 thì thấp nhất.",
+   "vi": "Như tiếng đệm nhẹ 'à', 'nhé' cuối câu tiếng Việt.",
+   "mistake": "Đọc rõ thành thanh 1, hoặc kéo dài.",
+   "tw": "Đài Loan dùng thanh nhẹ ÍT hơn Bắc Kinh: 朋友 péngyǒu, 時候 shíhòu, 知道 zhīdào, 東西 dōngxī thường đọc đủ thanh. Nhưng 媽媽, 謝謝, 我們, 什麼 và trợ từ 的 了 嗎 呢 vẫn đọc nhẹ.",
+   "ex": [
+    {
+     "h": "媽媽",
+     "p": "ma1 ma5",
+     "vi": "mẹ"
+    },
+    {
+     "h": "謝謝",
+     "p": "xie4 xie5",
+     "vi": "cảm ơn"
+    },
+    {
+     "h": "我們",
+     "p": "wo3 men5",
+     "vi": "chúng tôi"
+    },
+    {
+     "h": "什麼",
+     "p": "shen2 me5",
+     "vi": "cái gì"
+    }
+   ]
+  }
+ ],
+ "initials": [
+  {
+   "id": "labial",
+   "title": "Âm môi: b p m f",
+   "place": "Hai môi (b p m) và môi dưới – răng trên (f)",
+   "intro": "Lưỡi gần như không làm gì; môi tạo âm. Cặp b/p chỉ khác nhau ở bật hơi.",
+   "sounds": [
+    {
+     "id": "b",
+     "py": "b",
+     "zy": "ㄅ",
+     "ipa": "[p]",
+     "m": [
+      "bilabial"
+     ],
+     "air": "stop",
+     "asp": false,
+     "tongue": "Lưỡi nằm yên, đầu lưỡi nghỉ sau răng cửa dưới.",
+     "lips": "Hai môi khép kín, giữ hơi một chút rồi mở bật ra gọn.",
+     "breath": "KHÔNG bật hơi: chỉ một tiếng bật nhẹ, gọn. Thử: cầm một mẩu giấy mỏng trước miệng 3–5 cm. Âm bật hơi (p t k q ch c) làm giấy rung mạnh; âm không bật hơi (b d g j zh z) thì giấy gần như đứng yên.",
+     "voice": "Dây thanh KHÔNG rung ở phụ âm (đặt ngón tay lên cổ họng: chỉ thấy rung khi vào nguyên âm).",
+     "vi": "KHÔNG phải 'b' tiếng Việt: b Việt rung dây thanh và hơi hút vào (nghe 'bụp' tròn). b pinyin nghe 'cứng', gọn như 'p' trong 'pin' đọc nhẹ, không hơi.",
+     "mistake": "Đọc thành 'b' Việt (rung, nặng) nên giọng lơ lớ; hoặc lỡ bật hơi thành p: 爸 bà nghe thành 怕 pà.",
+     "tw": "ㄅ là chữ đầu tiên của bảng chú âm, nên người Đài gọi bảng chú âm là 'ㄅㄆㄇ'. Tên chữ đọc 'bo' (ㄅㄛ).",
+     "ex": [
+      {
+       "h": "爸爸",
+       "p": "ba4 ba5",
+       "vi": "bố"
+      },
+      {
+       "h": "八",
+       "p": "ba1",
+       "vi": "tám"
+      },
+      {
+       "h": "不",
+       "p": "bu4",
+       "vi": "không"
+      },
+      {
+       "h": "包子",
+       "p": "bao1 zi5",
+       "vi": "bánh bao"
+      },
+      {
+       "h": "杯子",
+       "p": "bei1 zi5",
+       "vi": "cái cốc"
+      }
+     ],
+     "say": "玻",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.0
+      }
+     ],
+     "voiced": false,
+     "pair": [
+      {
+       "h": "八",
+       "p": "ba1",
+       "vi": "tám"
+      },
+      {
+       "h": "趴",
+       "p": "pa1",
+       "vi": "nằm sấp"
+      }
+     ],
+     "pairNote": "b không bật hơi / p bật hơi"
+    },
+    {
+     "id": "p",
+     "py": "p",
+     "zy": "ㄆ",
+     "ipa": "[pʰ]",
+     "m": [
+      "bilabial"
+     ],
+     "air": "stop",
+     "asp": true,
+     "tongue": "Lưỡi nằm yên như khi đọc b.",
+     "lips": "Hai môi khép rồi mở bật ra kèm một luồng hơi mạnh.",
+     "breath": "Bật hơi MẠNH: sau tiếng bật là một luồng hơi rõ, như thở hắt ra. Thử: cầm một mẩu giấy mỏng trước miệng 3–5 cm. Âm bật hơi (p t k q ch c) làm giấy rung mạnh; âm không bật hơi (b d g j zh z) thì giấy gần như đứng yên.",
+     "voice": "Dây thanh KHÔNG rung ở phụ âm (đặt ngón tay lên cổ họng: chỉ thấy rung khi vào nguyên âm).",
+     "vi": "TUYỆT ĐỐI không đọc như 'ph' tiếng Việt (ph là f). Đây là 'p' cộng luồng hơi, như 'p' trong tiếng Anh 'pen': 怕 pà ≈ 'p-hà'.",
+     "mistake": "Đọc theo mặt chữ thành 'ph' (跑 pǎo thành 'fǎo'), hoặc quên bật hơi nên nghe thành b.",
+     "tw": "Tên chữ ㄆ đọc 'po' (ㄆㄛ).",
+     "ex": [
+      {
+       "h": "怕",
+       "p": "pa4",
+       "vi": "sợ"
+      },
+      {
+       "h": "朋友",
+       "p": "peng2 you3",
+       "vi": "bạn bè"
+      },
+      {
+       "h": "跑",
+       "p": "pao3",
+       "vi": "chạy"
+      },
+      {
+       "h": "漂亮",
+       "p": "piao4 liang4",
+       "vi": "đẹp"
+      },
+      {
+       "h": "盤子",
+       "p": "pan2 zi5",
+       "vi": "cái đĩa"
+      }
+     ],
+     "say": "坡",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.0
+      }
+     ],
+     "voiced": false,
+     "pair": [
+      {
+       "h": "爸",
+       "p": "ba4",
+       "vi": "bố"
+      },
+      {
+       "h": "怕",
+       "p": "pa4",
+       "vi": "sợ"
+      }
+     ],
+     "pairNote": "b / p bật hơi"
+    },
+    {
+     "id": "m",
+     "py": "m",
+     "zy": "ㄇ",
+     "ipa": "[m]",
+     "m": [
+      "bilabial_nasal"
+     ],
+     "air": "nasal",
+     "asp": false,
+     "tongue": "Lưỡi nằm yên.",
+     "lips": "Hai môi khép kín; hơi đi ra đằng mũi (vòm mềm hạ xuống).",
+     "breath": "Không bật hơi; hơi thoát qua mũi.",
+     "voice": "Dây thanh rung (ngón tay đặt lên cổ họng thấy rung ngay từ đầu).",
+     "vi": "Giống 'm' tiếng Việt.",
+     "mistake": "Hầu như không sai. Chú ý vần đi sau: 們 men đọc 'mân', 沒 méi đọc 'mấy' (mê-i).",
+     "tw": "Tên chữ ㄇ đọc 'mo' (ㄇㄛ). 媽媽 ở Đài Loan đọc māma (chữ sau nhẹ).",
+     "ex": [
+      {
+       "h": "媽",
+       "p": "ma1",
+       "vi": "mẹ"
+      },
+      {
+       "h": "貓",
+       "p": "mao1",
+       "vi": "con mèo"
+      },
+      {
+       "h": "買",
+       "p": "mai3",
+       "vi": "mua"
+      },
+      {
+       "h": "賣",
+       "p": "mai4",
+       "vi": "bán"
+      },
+      {
+       "h": "沒有",
+       "p": "mei2 you3",
+       "vi": "không có"
+      }
+     ],
+     "say": "摸",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.0
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "f",
+     "py": "f",
+     "zy": "ㄈ",
+     "ipa": "[f]",
+     "m": [
+      "labiodental"
+     ],
+     "air": "fric",
+     "asp": false,
+     "tongue": "Lưỡi nằm yên.",
+     "lips": "Môi dưới chạm nhẹ vào mép răng cửa trên; hơi lùa qua khe hẹp giữa môi và răng.",
+     "breath": "Hơi thoát liên tục qua khe môi – răng (xát), không bật.",
+     "voice": "Dây thanh KHÔNG rung ở phụ âm (đặt ngón tay lên cổ họng: chỉ thấy rung khi vào nguyên âm).",
+     "vi": "Giống 'ph' tiếng Việt (phở, pháp). Nhớ: chữ f trong pinyin mới là 'ph' Việt.",
+     "mistake": "Nhầm vai trò chữ viết: thấy p lại đọc 'ph'. f = ph, còn p = p + hơi.",
+     "tw": "Một số người Đài lớn tuổi nói giọng Mân Nam đọc f gần 'h' (飛 fēi thành 'huei'). Bạn cứ đọc f chuẩn.",
+     "ex": [
+      {
+       "h": "飯",
+       "p": "fan4",
+       "vi": "cơm"
+      },
+      {
+       "h": "飛機",
+       "p": "fei1 ji1",
+       "vi": "máy bay"
+      },
+      {
+       "h": "咖啡",
+       "p": "ka1 fei1",
+       "vi": "cà phê"
+      },
+      {
+       "h": "方便",
+       "p": "fang1 bian4",
+       "vi": "tiện"
+      },
+      {
+       "h": "房間",
+       "p": "fang2 jian1",
+       "vi": "phòng"
+      }
+     ],
+     "say": "佛",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.12,
+       "ld": true
+      }
+     ],
+     "voiced": false
+    }
+   ]
+  },
+  {
+   "id": "alveolar",
+   "title": "Âm đầu lưỡi – lợi: d t n l",
+   "place": "Đầu lưỡi chạm lợi trên (phần gồ ngay sau chân răng cửa trên)",
+   "intro": "Bốn âm cùng một chỗ đặt lưỡi; khác nhau ở bật hơi (d/t), hơi qua mũi (n) và hơi thoát hai bên lưỡi (l).",
+   "sounds": [
+    {
+     "id": "d",
+     "py": "d",
+     "zy": "ㄉ",
+     "ipa": "[t]",
+     "m": [
+      "alveolar"
+     ],
+     "air": "stop",
+     "asp": false,
+     "tongue": "Đầu lưỡi chạm vào lợi trên (ngay sau chân răng cửa trên), chặn hơi rồi buông ra nhẹ.",
+     "lips": "Môi tự nhiên, hơi hé.",
+     "breath": "KHÔNG bật hơi: chỉ một tiếng bật nhẹ, gọn. Thử: cầm một mẩu giấy mỏng trước miệng 3–5 cm. Âm bật hơi (p t k q ch c) làm giấy rung mạnh; âm không bật hơi (b d g j zh z) thì giấy gần như đứng yên.",
+     "voice": "Dây thanh KHÔNG rung ở phụ âm (đặt ngón tay lên cổ họng: chỉ thấy rung khi vào nguyên âm).",
+     "vi": "KHÔNG phải 'đ' tiếng Việt (đ rung dây thanh, hơi hút vào). d pinyin giống 't' tiếng Việt (tôi, tám): 大 dà ≈ 'tà'.",
+     "mistake": "Đọc thành 'đ' nặng: vẫn hiểu được nhưng giọng lơ lớ. Nguy hiểm hơn là bật hơi thành t: 肚 dù (bụng) thành 兔 tù (thỏ).",
+     "tw": "Tên chữ ㄉ đọc 'de' (ㄉㄜ). Trợ từ 的 de gặp liên tục, đọc ngắn và nhẹ.",
+     "ex": [
+      {
+       "h": "大",
+       "p": "da4",
+       "vi": "to"
+      },
+      {
+       "h": "弟弟",
+       "p": "di4 di5",
+       "vi": "em trai"
+      },
+      {
+       "h": "對",
+       "p": "dui4",
+       "vi": "đúng"
+      },
+      {
+       "h": "電話",
+       "p": "dian4 hua4",
+       "vi": "điện thoại"
+      },
+      {
+       "h": "多少",
+       "p": "duo1 shao3",
+       "vi": "bao nhiêu"
+      }
+     ],
+     "say": "得",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.25
+      }
+     ],
+     "voiced": false,
+     "pair": [
+      {
+       "h": "肚",
+       "p": "du4",
+       "vi": "bụng"
+      },
+      {
+       "h": "兔",
+       "p": "tu4",
+       "vi": "thỏ"
+      }
+     ],
+     "pairNote": "d không bật hơi / t bật hơi"
+    },
+    {
+     "id": "t",
+     "py": "t",
+     "zy": "ㄊ",
+     "ipa": "[tʰ]",
+     "m": [
+      "alveolar"
+     ],
+     "air": "stop",
+     "asp": true,
+     "tongue": "Đầu lưỡi chạm lợi trên như d, buông ra kèm luồng hơi mạnh.",
+     "lips": "Môi tự nhiên.",
+     "breath": "Bật hơi MẠNH: sau tiếng bật là một luồng hơi rõ, như thở hắt ra. Thử: cầm một mẩu giấy mỏng trước miệng 3–5 cm. Âm bật hơi (p t k q ch c) làm giấy rung mạnh; âm không bật hơi (b d g j zh z) thì giấy gần như đứng yên.",
+     "voice": "Dây thanh KHÔNG rung ở phụ âm (đặt ngón tay lên cổ họng: chỉ thấy rung khi vào nguyên âm).",
+     "vi": "Giống 'th' tiếng Việt (tha, thơ): 他 tā ≈ 'tha'. Đây là cặp dễ nhất với người Việt.",
+     "mistake": "Đọc theo mặt chữ thành 't' Việt (không hơi), người nghe sẽ nghe ra d.",
+     "tw": "Tên chữ ㄊ đọc 'te' (ㄊㄜ).",
+     "ex": [
+      {
+       "h": "他",
+       "p": "ta1",
+       "vi": "anh ấy"
+      },
+      {
+       "h": "天",
+       "p": "tian1",
+       "vi": "trời, ngày"
+      },
+      {
+       "h": "太",
+       "p": "tai4",
+       "vi": "quá"
+      },
+      {
+       "h": "聽",
+       "p": "ting1",
+       "vi": "nghe"
+      },
+      {
+       "h": "湯",
+       "p": "tang1",
+       "vi": "canh"
+      }
+     ],
+     "say": "特",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.25
+      }
+     ],
+     "voiced": false
+    },
+    {
+     "id": "n",
+     "py": "n",
+     "zy": "ㄋ",
+     "ipa": "[n]",
+     "m": [
+      "alveolar_nasal"
+     ],
+     "air": "nasal",
+     "asp": false,
+     "tongue": "Đầu lưỡi chạm lợi trên và giữ nguyên.",
+     "lips": "Môi tự nhiên.",
+     "breath": "Không bật hơi; vòm mềm hạ xuống, hơi đi ra đằng mũi.",
+     "voice": "Dây thanh rung (ngón tay đặt lên cổ họng thấy rung ngay từ đầu).",
+     "vi": "Giống 'n' tiếng Việt.",
+     "mistake": "Người một số vùng miền Bắc lẫn n và l. Tiếng Hoa phân biệt rõ: 你 nǐ (bạn) khác 李 lǐ (họ Lý), 男 nán (nam) khác 藍 lán (xanh lam). Mẹo: bịt mũi lại; nếu vẫn đọc được thì bạn đang đọc l chứ không phải n.",
+     "tw": "Tên chữ ㄋ đọc 'ne' (ㄋㄜ). Giọng chuẩn Đài Loan phân biệt n/l ở đầu âm tiết.",
+     "ex": [
+      {
+       "h": "你",
+       "p": "ni3",
+       "vi": "bạn"
+      },
+      {
+       "h": "男",
+       "p": "nan2",
+       "vi": "nam"
+      },
+      {
+       "h": "牛奶",
+       "p": "niu2 nai3",
+       "vi": "sữa bò"
+      },
+      {
+       "h": "年",
+       "p": "nian2",
+       "vi": "năm"
+      },
+      {
+       "h": "女",
+       "p": "nv3",
+       "vi": "nữ"
+      }
+     ],
+     "say": "訥",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.22
+      }
+     ],
+     "voiced": true,
+     "pair": [
+      {
+       "h": "男",
+       "p": "nan2",
+       "vi": "nam"
+      },
+      {
+       "h": "藍",
+       "p": "lan2",
+       "vi": "xanh lam"
+      }
+     ],
+     "pairNote": "n (hơi qua mũi) / l"
+    },
+    {
+     "id": "l",
+     "py": "l",
+     "zy": "ㄌ",
+     "ipa": "[l]",
+     "m": [
+      "alveolar_lateral"
+     ],
+     "air": "lateral",
+     "asp": false,
+     "tongue": "Đầu lưỡi chạm lợi trên, nhưng hai bên lưỡi hạ xuống để hơi thoát ra hai bên.",
+     "lips": "Môi tự nhiên.",
+     "breath": "Không bật hơi; hơi đi qua hai bên lưỡi, không qua mũi.",
+     "voice": "Dây thanh rung (ngón tay đặt lên cổ họng thấy rung ngay từ đầu).",
+     "vi": "Giống 'l' tiếng Việt.",
+     "mistake": "Lẫn với n (xem âm n). Trợ từ 了 le đọc nhẹ, ngắn.",
+     "tw": "Tên chữ ㄌ đọc 'le' (ㄌㄜ).",
+     "ex": [
+      {
+       "h": "來",
+       "p": "lai2",
+       "vi": "đến"
+      },
+      {
+       "h": "老師",
+       "p": "lao3 shi1",
+       "vi": "thầy cô"
+      },
+      {
+       "h": "冷",
+       "p": "leng3",
+       "vi": "lạnh"
+      },
+      {
+       "h": "綠",
+       "p": "lv4",
+       "vi": "xanh lá"
+      },
+      {
+       "h": "路",
+       "p": "lu4",
+       "vi": "đường"
+      }
+     ],
+     "say": "勒",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.3
+      }
+     ],
+     "voiced": true
+    }
+   ]
+  },
+  {
+   "id": "velar",
+   "title": "Âm cuống lưỡi: g k h",
+   "place": "Cuống lưỡi (phần sau) nâng lên chạm vòm mềm",
+   "intro": "Phần sau của lưỡi làm việc, đầu lưỡi thả lỏng ở dưới.",
+   "sounds": [
+    {
+     "id": "g",
+     "py": "g",
+     "zy": "ㄍ",
+     "ipa": "[k]",
+     "m": [
+      "velar"
+     ],
+     "air": "stop",
+     "asp": false,
+     "tongue": "Cuống lưỡi nâng lên áp vào vòm mềm (phía trong cùng của vòm miệng), chặn hơi rồi buông ra; đầu lưỡi thả lỏng sau răng dưới.",
+     "lips": "Môi tự nhiên.",
+     "breath": "KHÔNG bật hơi: chỉ một tiếng bật nhẹ, gọn. Thử: cầm một mẩu giấy mỏng trước miệng 3–5 cm. Âm bật hơi (p t k q ch c) làm giấy rung mạnh; âm không bật hơi (b d g j zh z) thì giấy gần như đứng yên.",
+     "voice": "Dây thanh KHÔNG rung ở phụ âm (đặt ngón tay lên cổ họng: chỉ thấy rung khi vào nguyên âm).",
+     "vi": "Giống 'c/k' tiếng Việt (cá, ca, kê): 哥 gē ≈ 'cơ'. KHÔNG phải 'g' tiếng Việt (gà là âm xát, hơi đi liên tục).",
+     "mistake": "Đọc thành 'g' Việt (xát, rung) nên nghe mềm và mờ; hoặc bật hơi thành k.",
+     "tw": "Tên chữ ㄍ đọc 'ge' (ㄍㄜ). Lượng từ 個 thường đọc nhẹ: 一個 yí ge.",
+     "ex": [
+      {
+       "h": "哥哥",
+       "p": "ge1 ge5",
+       "vi": "anh trai"
+      },
+      {
+       "h": "高",
+       "p": "gao1",
+       "vi": "cao"
+      },
+      {
+       "h": "狗",
+       "p": "gou3",
+       "vi": "con chó"
+      },
+      {
+       "h": "貴",
+       "p": "gui4",
+       "vi": "đắt"
+      },
+      {
+       "h": "國",
+       "p": "guo2",
+       "vi": "nước"
+      }
+     ],
+     "say": "哥",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.32
+      }
+     ],
+     "voiced": false,
+     "pair": [
+      {
+       "h": "哥",
+       "p": "ge1",
+       "vi": "anh"
+      },
+      {
+       "h": "科",
+       "p": "ke1",
+       "vi": "khoa"
+      }
+     ],
+     "pairNote": "g không bật hơi / k bật hơi"
+    },
+    {
+     "id": "k",
+     "py": "k",
+     "zy": "ㄎ",
+     "ipa": "[kʰ]",
+     "m": [
+      "velar"
+     ],
+     "air": "stop",
+     "asp": true,
+     "tongue": "Như g: cuống lưỡi chạm vòm mềm, buông ra kèm luồng hơi mạnh.",
+     "lips": "Môi tự nhiên.",
+     "breath": "Bật hơi MẠNH: sau tiếng bật là một luồng hơi rõ, như thở hắt ra. Thử: cầm một mẩu giấy mỏng trước miệng 3–5 cm. Âm bật hơi (p t k q ch c) làm giấy rung mạnh; âm không bật hơi (b d g j zh z) thì giấy gần như đứng yên.",
+     "voice": "Dây thanh KHÔNG rung ở phụ âm (đặt ngón tay lên cổ họng: chỉ thấy rung khi vào nguyên âm).",
+     "vi": "Là 'c' + luồng hơi, như 'k' tiếng Anh 'key'. KHÔNG phải 'kh' tiếng Việt (kh là âm xát, hơi cọ ở cuống lưỡi).",
+     "mistake": "Đọc thành 'kh' Việt: 可 kě thành 'khở', 看 kàn thành 'khan'. Phải là một cú bật gọn, không cọ xát.",
+     "tw": "Tên chữ ㄎ đọc 'ke' (ㄎㄜ).",
+     "ex": [
+      {
+       "h": "看",
+       "p": "kan4",
+       "vi": "nhìn, xem"
+      },
+      {
+       "h": "可以",
+       "p": "ke3 yi3",
+       "vi": "có thể"
+      },
+      {
+       "h": "咖啡",
+       "p": "ka1 fei1",
+       "vi": "cà phê"
+      },
+      {
+       "h": "快",
+       "p": "kuai4",
+       "vi": "nhanh"
+      },
+      {
+       "h": "口",
+       "p": "kou3",
+       "vi": "miệng"
+      }
+     ],
+     "say": "科",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.32
+      }
+     ],
+     "voiced": false
+    },
+    {
+     "id": "h",
+     "py": "h",
+     "zy": "ㄏ",
+     "ipa": "[x]",
+     "m": [
+      "velar_fric"
+     ],
+     "air": "fric",
+     "asp": false,
+     "tongue": "Cuống lưỡi nâng gần vòm mềm, để một khe hẹp cho hơi cọ qua (không chạm hẳn).",
+     "lips": "Môi tự nhiên; trước u, o thì tròn môi.",
+     "breath": "Hơi thoát liên tục, có tiếng cọ nhẹ ở cuống lưỡi; không bật.",
+     "voice": "Dây thanh KHÔNG rung ở phụ âm (đặt ngón tay lên cổ họng: chỉ thấy rung khi vào nguyên âm).",
+     "vi": "Nằm giữa 'h' và 'kh' tiếng Việt: hơi cọ ở cuống lưỡi nhưng nhẹ hơn 'kh'.",
+     "mistake": "Đọc 'kh' quá mạnh, nghe khàn gắt; hoặc nhầm với k (bật).",
+     "tw": "Người Đài thường đọc ㄏ nhẹ, gần 'h' tiếng Việt, ít cọ hơn giọng Bắc Kinh. Bạn đọc 'h' có chút cọ ở cuống lưỡi là chuẩn.",
+     "ex": [
+      {
+       "h": "好",
+       "p": "hao3",
+       "vi": "tốt"
+      },
+      {
+       "h": "喝",
+       "p": "he1",
+       "vi": "uống"
+      },
+      {
+       "h": "很",
+       "p": "hen3",
+       "vi": "rất"
+      },
+      {
+       "h": "喜歡",
+       "p": "xi3 huan1",
+       "vi": "thích"
+      },
+      {
+       "h": "黑",
+       "p": "hei1",
+       "vi": "đen"
+      }
+     ],
+     "say": "喝",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.32
+      }
+     ],
+     "voiced": false
+    }
+   ]
+  },
+  {
+   "id": "palatal",
+   "title": "Âm mặt lưỡi: j q x",
+   "place": "Mặt lưỡi (phần trước – giữa) áp lên vòm cứng; đầu lưỡi tì sau răng cửa dưới",
+   "intro": "Chỉ đi với i và ü. Sau j q x, chữ u luôn đọc là ü (去 qù = qǜ). Mép môi kéo ngang như đang cười.",
+   "sounds": [
+    {
+     "id": "j",
+     "py": "j",
+     "zy": "ㄐ",
+     "ipa": "[tɕ]",
+     "m": [
+      "palatal"
+     ],
+     "air": "affricate",
+     "asp": false,
+     "tongue": "Đầu lưỡi hạ xuống tì vào mặt sau răng cửa dưới; mặt lưỡi (phần giữa) nâng lên áp rộng vào vòm cứng, chặn hơi rồi nhả ra thành tiếng xát.",
+     "lips": "Mép môi kéo ngang như cười (trước ü thì tròn môi).",
+     "breath": "KHÔNG bật hơi: chỉ một tiếng bật nhẹ, gọn. Thử: cầm một mẩu giấy mỏng trước miệng 3–5 cm. Âm bật hơi (p t k q ch c) làm giấy rung mạnh; âm không bật hơi (b d g j zh z) thì giấy gần như đứng yên.",
+     "voice": "Dây thanh KHÔNG rung ở phụ âm (đặt ngón tay lên cổ họng: chỉ thấy rung khi vào nguyên âm).",
+     "vi": "Gần 'ch' tiếng Việt (cha, chơi) nhưng mềm hơn: chặn rồi xát nhẹ, đầu lưỡi ở dưới chứ không chạm vòm. Không phải 'gi' và không phải 'j' tiếng Anh.",
+     "mistake": "Đọc thành 'gi' Việt hoặc 'ch' quá cứng; hoặc bật hơi thành q.",
+     "tw": "Tên chữ ㄐ đọc 'ji' (ㄐㄧ).",
+     "ex": [
+      {
+       "h": "雞",
+       "p": "ji1",
+       "vi": "con gà"
+      },
+      {
+       "h": "家",
+       "p": "jia1",
+       "vi": "nhà"
+      },
+      {
+       "h": "九",
+       "p": "jiu3",
+       "vi": "chín"
+      },
+      {
+       "h": "今天",
+       "p": "jin1 tian1",
+       "vi": "hôm nay"
+      },
+      {
+       "h": "覺得",
+       "p": "jue2 de5",
+       "vi": "cảm thấy"
+      }
+     ],
+     "say": "雞",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "spread",
+       "k": 0.8,
+       "o": 0.12
+      }
+     ],
+     "voiced": false,
+     "pair": [
+      {
+       "h": "雞",
+       "p": "ji1",
+       "vi": "gà"
+      },
+      {
+       "h": "七",
+       "p": "qi1",
+       "vi": "bảy"
+      }
+     ],
+     "pairNote": "j / q bật hơi"
+    },
+    {
+     "id": "q",
+     "py": "q",
+     "zy": "ㄑ",
+     "ipa": "[tɕʰ]",
+     "m": [
+      "palatal"
+     ],
+     "air": "affricate",
+     "asp": true,
+     "tongue": "Giống j: đầu lưỡi tì sau răng dưới, mặt lưỡi áp vòm cứng, rồi nhả ra kèm luồng hơi mạnh.",
+     "lips": "Mép môi kéo ngang (trước ü thì tròn môi).",
+     "breath": "Bật hơi MẠNH: sau tiếng bật là một luồng hơi rõ, như thở hắt ra. Thử: cầm một mẩu giấy mỏng trước miệng 3–5 cm. Âm bật hơi (p t k q ch c) làm giấy rung mạnh; âm không bật hơi (b d g j zh z) thì giấy gần như đứng yên.",
+     "voice": "Dây thanh KHÔNG rung ở phụ âm (đặt ngón tay lên cổ họng: chỉ thấy rung khi vào nguyên âm).",
+     "vi": "Là 'ch' tiếng Việt + luồng hơi ('chh'). TUYỆT ĐỐI không đọc như 'qu' tiếng Việt (qua = 'kw'): 七 qī ≈ 'chhi', 去 qù ≈ 'chhuy' với môi tròn.",
+     "mistake": "Đọc theo mặt chữ thành 'qu' (去 qù thành 'quư'); hoặc không bật hơi nên nghe thành j.",
+     "tw": "Tên chữ ㄑ đọc 'qi' (ㄑㄧ).",
+     "ex": [
+      {
+       "h": "七",
+       "p": "qi1",
+       "vi": "bảy"
+      },
+      {
+       "h": "去",
+       "p": "qu4",
+       "vi": "đi"
+      },
+      {
+       "h": "錢",
+       "p": "qian2",
+       "vi": "tiền"
+      },
+      {
+       "h": "請",
+       "p": "qing3",
+       "vi": "mời"
+      },
+      {
+       "h": "起來",
+       "p": "qi3 lai2",
+       "vi": "đứng dậy"
+      }
+     ],
+     "say": "七",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "spread",
+       "k": 0.8,
+       "o": 0.12
+      }
+     ],
+     "voiced": false
+    },
+    {
+     "id": "x",
+     "py": "x",
+     "zy": "ㄒ",
+     "ipa": "[ɕ]",
+     "m": [
+      "palatal_fric"
+     ],
+     "air": "fric",
+     "asp": false,
+     "tongue": "Đầu lưỡi tì sau răng cửa dưới; mặt lưỡi nâng sát vòm cứng nhưng chừa khe hẹp, hơi lùa qua tạo tiếng 'xì' mềm.",
+     "lips": "Mép môi kéo ngang (trước ü thì tròn môi).",
+     "breath": "Hơi thoát liên tục qua khe giữa mặt lưỡi và vòm cứng; không bật.",
+     "voice": "Dây thanh KHÔNG rung ở phụ âm (đặt ngón tay lên cổ họng: chỉ thấy rung khi vào nguyên âm).",
+     "vi": "Gần 'x' tiếng Việt nhưng 'mềm' hơn: đầu lưỡi ở dưới, mặt lưỡi nâng cao, nghe như nằm giữa 'x' và 's'.",
+     "mistake": "Đọc như 'x' Việt với đầu lưỡi đưa lên (thành s); hoặc nhầm 西 xī với 思 sī.",
+     "tw": "Tên chữ ㄒ đọc 'xi' (ㄒㄧ).",
+     "ex": [
+      {
+       "h": "西",
+       "p": "xi1",
+       "vi": "tây"
+      },
+      {
+       "h": "謝謝",
+       "p": "xie4 xie5",
+       "vi": "cảm ơn"
+      },
+      {
+       "h": "學",
+       "p": "xue2",
+       "vi": "học"
+      },
+      {
+       "h": "小",
+       "p": "xiao3",
+       "vi": "nhỏ"
+      },
+      {
+       "h": "新",
+       "p": "xin1",
+       "vi": "mới"
+      }
+     ],
+     "say": "西",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "spread",
+       "k": 0.8,
+       "o": 0.12
+      }
+     ],
+     "voiced": false,
+     "pair": [
+      {
+       "h": "西",
+       "p": "xi1",
+       "vi": "tây"
+      },
+      {
+       "h": "思",
+       "p": "si1",
+       "vi": "nghĩ"
+      }
+     ],
+     "pairNote": "x (mặt lưỡi) / s (đầu lưỡi)"
+    }
+   ]
+  },
+  {
+   "id": "retroflex",
+   "title": "Âm uốn lưỡi: zh ch sh r",
+   "place": "Đầu lưỡi cong lên, chạm hoặc tới gần phần vòm ngay sau lợi trên",
+   "intro": "Lưỡi hình 'cái thìa': đầu lưỡi cong lên phía sau lợi, giữa lưỡi hơi lõm. Ở Đài Loan thường cong ít hơn giọng Bắc Kinh.",
+   "sounds": [
+    {
+     "id": "zh",
+     "py": "zh",
+     "zy": "ㄓ",
+     "ipa": "[ʈʂ]",
+     "m": [
+      "retroflex"
+     ],
+     "air": "affricate",
+     "asp": false,
+     "tongue": "Đầu lưỡi cong lên, chạm vào vòm ngay sau lợi trên (lùi sau chỗ đọc d), chặn hơi rồi nhả ra thành tiếng xát.",
+     "lips": "Môi hơi tròn, hơi đưa ra.",
+     "breath": "KHÔNG bật hơi: chỉ một tiếng bật nhẹ, gọn. Thử: cầm một mẩu giấy mỏng trước miệng 3–5 cm. Âm bật hơi (p t k q ch c) làm giấy rung mạnh; âm không bật hơi (b d g j zh z) thì giấy gần như đứng yên.",
+     "voice": "Dây thanh KHÔNG rung ở phụ âm (đặt ngón tay lên cổ họng: chỉ thấy rung khi vào nguyên âm).",
+     "vi": "Gần 'tr' của người đọc uốn lưỡi (trăng, trong) theo giọng miền Trung/Nam, không bật hơi. Giọng Bắc đọc tr giống ch thì phải tập cong lưỡi.",
+     "mistake": "Không cong lưỡi nên thành z (中 zhōng nghe 'zōng'); hoặc đọc 'ch' Việt (mặt lưỡi) nên nghe thành j.",
+     "tw": "Người Đài nói nhanh thường cong lưỡi rất ít, nhiều khi zh ch sh gần như z c s (知道 nghe 'zīdào'). Trên truyền hình và trong lớp vẫn phân biệt. Hãy đọc cong nhẹ, và tập nghe hiểu cả kiểu đọc phẳng.",
+     "ex": [
+      {
+       "h": "中文",
+       "p": "zhong1 wen2",
+       "vi": "tiếng Trung"
+      },
+      {
+       "h": "這",
+       "p": "zhe4",
+       "vi": "này"
+      },
+      {
+       "h": "知道",
+       "p": "zhi1 dao4",
+       "vi": "biết"
+      },
+      {
+       "h": "住",
+       "p": "zhu4",
+       "vi": "ở"
+      },
+      {
+       "h": "找",
+       "p": "zhao3",
+       "vi": "tìm"
+      }
+     ],
+     "say": "知",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "round",
+       "k": 0.4,
+       "o": 0.22
+      }
+     ],
+     "voiced": false,
+     "pair": [
+      {
+       "h": "字",
+       "p": "zi4",
+       "vi": "chữ"
+      },
+      {
+       "h": "志",
+       "p": "zhi4",
+       "vi": "chí"
+      }
+     ],
+     "pairNote": "z lưỡi phẳng / zh cong lưỡi"
+    },
+    {
+     "id": "ch",
+     "py": "ch",
+     "zy": "ㄔ",
+     "ipa": "[ʈʂʰ]",
+     "m": [
+      "retroflex"
+     ],
+     "air": "affricate",
+     "asp": true,
+     "tongue": "Như zh: đầu lưỡi cong chạm sau lợi, nhả ra kèm luồng hơi mạnh.",
+     "lips": "Môi hơi tròn, hơi đưa ra.",
+     "breath": "Bật hơi MẠNH: sau tiếng bật là một luồng hơi rõ, như thở hắt ra. Thử: cầm một mẩu giấy mỏng trước miệng 3–5 cm. Âm bật hơi (p t k q ch c) làm giấy rung mạnh; âm không bật hơi (b d g j zh z) thì giấy gần như đứng yên.",
+     "voice": "Dây thanh KHÔNG rung ở phụ âm (đặt ngón tay lên cổ họng: chỉ thấy rung khi vào nguyên âm).",
+     "vi": "= zh + bật hơi. Không phải 'ch' tiếng Việt (ch Việt là mặt lưỡi, không hơi). Gần 'tr' uốn lưỡi + 'h'.",
+     "mistake": "Đọc như 'ch' Việt (thành gần j/q); hoặc quên bật hơi nên thành zh.",
+     "tw": "Như zh: người Đài hay cong ít, ch nghe gần c. 吃 chī rất hay dùng.",
+     "ex": [
+      {
+       "h": "吃",
+       "p": "chi1",
+       "vi": "ăn"
+      },
+      {
+       "h": "車",
+       "p": "che1",
+       "vi": "xe"
+      },
+      {
+       "h": "茶",
+       "p": "cha2",
+       "vi": "trà"
+      },
+      {
+       "h": "常常",
+       "p": "chang2 chang2",
+       "vi": "thường"
+      },
+      {
+       "h": "出去",
+       "p": "chu1 qu4",
+       "vi": "đi ra ngoài"
+      }
+     ],
+     "say": "吃",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "round",
+       "k": 0.4,
+       "o": 0.22
+      }
+     ],
+     "voiced": false,
+     "pair": [
+      {
+       "h": "次",
+       "p": "ci4",
+       "vi": "lần"
+      },
+      {
+       "h": "翅",
+       "p": "chi4",
+       "vi": "cánh"
+      }
+     ],
+     "pairNote": "c lưỡi phẳng / ch cong lưỡi"
+    },
+    {
+     "id": "sh",
+     "py": "sh",
+     "zy": "ㄕ",
+     "ipa": "[ʂ]",
+     "m": [
+      "retroflex_fric"
+     ],
+     "air": "fric",
+     "asp": false,
+     "tongue": "Đầu lưỡi cong lên gần vòm sau lợi nhưng không chạm, chừa khe hẹp cho hơi lùa qua.",
+     "lips": "Môi hơi tròn.",
+     "breath": "Hơi thoát liên tục (xát), không bật.",
+     "voice": "Dây thanh KHÔNG rung ở phụ âm (đặt ngón tay lên cổ họng: chỉ thấy rung khi vào nguyên âm).",
+     "vi": "Gần 's' uốn lưỡi của người đọc phân biệt s/x (sông, sữa). Giọng Bắc đọc s giống x thì phải tập cong lưỡi.",
+     "mistake": "Đọc thành 'x' Việt nên 是 shì nghe như 四 sì; đây là lỗi gây hiểu nhầm nhiều nhất (十 shí mười / 四十 sìshí bốn mươi).",
+     "tw": "Như zh: người Đài hay cong ít. 是 shì gặp liên tục, cứ cong nhẹ là chuẩn.",
+     "ex": [
+      {
+       "h": "是",
+       "p": "shi4",
+       "vi": "là"
+      },
+      {
+       "h": "十",
+       "p": "shi2",
+       "vi": "mười"
+      },
+      {
+       "h": "書",
+       "p": "shu1",
+       "vi": "sách"
+      },
+      {
+       "h": "說",
+       "p": "shuo1",
+       "vi": "nói"
+      },
+      {
+       "h": "老師",
+       "p": "lao3 shi1",
+       "vi": "thầy cô"
+      }
+     ],
+     "say": "詩",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "round",
+       "k": 0.4,
+       "o": 0.22
+      }
+     ],
+     "voiced": false,
+     "pair": [
+      {
+       "h": "四",
+       "p": "si4",
+       "vi": "bốn"
+      },
+      {
+       "h": "是",
+       "p": "shi4",
+       "vi": "là"
+      }
+     ],
+     "pairNote": "s lưỡi phẳng / sh cong lưỡi"
+    },
+    {
+     "id": "r",
+     "py": "r",
+     "zy": "ㄖ",
+     "ipa": "[ʐ~ɻ]",
+     "m": [
+      "retroflex_approx"
+     ],
+     "air": "approx",
+     "asp": false,
+     "tongue": "Đầu lưỡi cong lên như sh nhưng khe rộng hơn, dây thanh rung; gần như một âm lướt, không rung đầu lưỡi.",
+     "lips": "Môi hơi tròn.",
+     "breath": "Không bật hơi; hơi đi qua khe rộng, gần như không có tiếng cọ.",
+     "voice": "Dây thanh rung (ngón tay đặt lên cổ họng thấy rung ngay từ đầu).",
+     "vi": "Gần 'r' uốn lưỡi của giọng miền Nam (không rung lưỡi), hoặc 'r' tiếng Anh nhưng không tròn môi. KHÔNG phải 'r/d/gi' giọng Bắc (đọc như z).",
+     "mistake": "Đọc thành 'z' (日 rì thành 'zư') hoặc rung lưỡi 'rrr'; hoặc thành l.",
+     "tw": "Người Đài thường đọc ㄖ mềm, cong ít, như một âm lướt [ɻ]. Giọng 'Đài Loan quốc ngữ' bình dân đôi khi đọc gần l (熱 rè nghe 'lè'); bạn không nên bắt chước.",
+     "ex": [
+      {
+       "h": "日本",
+       "p": "ri4 ben3",
+       "vi": "Nhật Bản"
+      },
+      {
+       "h": "人",
+       "p": "ren2",
+       "vi": "người"
+      },
+      {
+       "h": "熱",
+       "p": "re4",
+       "vi": "nóng"
+      },
+      {
+       "h": "肉",
+       "p": "rou4",
+       "vi": "thịt"
+      },
+      {
+       "h": "認識",
+       "p": "ren4 shi5",
+       "vi": "quen biết"
+      }
+     ],
+     "say": "日",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "round",
+       "k": 0.4,
+       "o": 0.25
+      }
+     ],
+     "voiced": true
+    }
+   ]
+  },
+  {
+   "id": "dental",
+   "title": "Âm đầu lưỡi – răng (lưỡi phẳng): z c s",
+   "place": "Đầu lưỡi phẳng, chạm hoặc gần mặt sau răng cửa trên",
+   "intro": "Lưỡi duỗi phẳng, răng gần khép. So sánh từng cặp với zh ch sh: chỉ khác ở chỗ lưỡi phẳng hay cong.",
+   "sounds": [
+    {
+     "id": "z",
+     "py": "z",
+     "zy": "ㄗ",
+     "ipa": "[ts]",
+     "m": [
+      "dental"
+     ],
+     "air": "affricate",
+     "asp": false,
+     "tongue": "Đầu lưỡi duỗi phẳng, chạm mặt sau răng cửa trên (sát chân răng), chặn hơi rồi nhả ra thành tiếng 'x'.",
+     "lips": "Mép môi hơi kéo ngang; hai hàm răng gần khép.",
+     "breath": "KHÔNG bật hơi: chỉ một tiếng bật nhẹ, gọn. Thử: cầm một mẩu giấy mỏng trước miệng 3–5 cm. Âm bật hơi (p t k q ch c) làm giấy rung mạnh; âm không bật hơi (b d g j zh z) thì giấy gần như đứng yên.",
+     "voice": "Dây thanh KHÔNG rung ở phụ âm (đặt ngón tay lên cổ họng: chỉ thấy rung khi vào nguyên âm).",
+     "vi": "Tiếng Việt không có. Đọc 't' rồi lướt ngay sang 'x' thành một âm: 'tx', như 'zz' trong 'pizza'.",
+     "mistake": "Đọc thành 'd/gi' Việt (字 zì thành 'dư') hoặc thành 'ch'.",
+     "tw": "Tên chữ ㄗ đọc 'zi'. Âm tiết zi chỉ viết bằng một ký hiệu ㄗ, không có vần.",
+     "ex": [
+      {
+       "h": "字",
+       "p": "zi4",
+       "vi": "chữ"
+      },
+      {
+       "h": "早",
+       "p": "zao3",
+       "vi": "sớm"
+      },
+      {
+       "h": "在",
+       "p": "zai4",
+       "vi": "ở"
+      },
+      {
+       "h": "走",
+       "p": "zou3",
+       "vi": "đi"
+      },
+      {
+       "h": "坐",
+       "p": "zuo4",
+       "vi": "ngồi"
+      }
+     ],
+     "say": "資",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "spread",
+       "k": 0.5,
+       "o": 0.1
+      }
+     ],
+     "voiced": false
+    },
+    {
+     "id": "c",
+     "py": "c",
+     "zy": "ㄘ",
+     "ipa": "[tsʰ]",
+     "m": [
+      "dental"
+     ],
+     "air": "affricate",
+     "asp": true,
+     "tongue": "Như z: đầu lưỡi phẳng chạm sau răng trên, nhả ra kèm luồng hơi mạnh.",
+     "lips": "Mép môi hơi kéo ngang; răng gần khép.",
+     "breath": "Bật hơi MẠNH: sau tiếng bật là một luồng hơi rõ, như thở hắt ra. Thử: cầm một mẩu giấy mỏng trước miệng 3–5 cm. Âm bật hơi (p t k q ch c) làm giấy rung mạnh; âm không bật hơi (b d g j zh z) thì giấy gần như đứng yên.",
+     "voice": "Dây thanh KHÔNG rung ở phụ âm (đặt ngón tay lên cổ họng: chỉ thấy rung khi vào nguyên âm).",
+     "vi": "= z + bật hơi: 'tx' + hơi. TUYỆT ĐỐI không đọc như 'c' tiếng Việt (c = k): 菜 cài không phải 'cài'.",
+     "mistake": "Đọc theo mặt chữ thành 'c/k' Việt: 菜 cài thành 'kài', 次 cì thành 'kư'.",
+     "tw": "Tên chữ ㄘ đọc 'ci'.",
+     "ex": [
+      {
+       "h": "菜",
+       "p": "cai4",
+       "vi": "món ăn, rau"
+      },
+      {
+       "h": "次",
+       "p": "ci4",
+       "vi": "lần"
+      },
+      {
+       "h": "從",
+       "p": "cong2",
+       "vi": "từ"
+      },
+      {
+       "h": "錯",
+       "p": "cuo4",
+       "vi": "sai"
+      },
+      {
+       "h": "廁所",
+       "p": "ce4 suo3",
+       "vi": "nhà vệ sinh"
+      }
+     ],
+     "say": "疵",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "spread",
+       "k": 0.5,
+       "o": 0.1
+      }
+     ],
+     "voiced": false
+    },
+    {
+     "id": "s",
+     "py": "s",
+     "zy": "ㄙ",
+     "ipa": "[s]",
+     "m": [
+      "dental_fric"
+     ],
+     "air": "fric",
+     "asp": false,
+     "tongue": "Đầu lưỡi phẳng, đặt gần mặt sau răng cửa trên (không chạm), hơi lùa qua khe hẹp.",
+     "lips": "Mép môi hơi kéo ngang; răng gần khép.",
+     "breath": "Hơi thoát liên tục, tiếng 'xì' rõ; không bật.",
+     "voice": "Dây thanh KHÔNG rung ở phụ âm (đặt ngón tay lên cổ họng: chỉ thấy rung khi vào nguyên âm).",
+     "vi": "Giống 'x' tiếng Việt (xa, xin). Không cong lưỡi: không phải 's' uốn lưỡi của giọng miền Nam.",
+     "mistake": "Cong lưỡi theo thói quen chữ 's' nên thành sh: 四 sì nghe như 是 shì.",
+     "tw": "Tên chữ ㄙ đọc 'si'.",
+     "ex": [
+      {
+       "h": "四",
+       "p": "si4",
+       "vi": "bốn"
+      },
+      {
+       "h": "三",
+       "p": "san1",
+       "vi": "ba"
+      },
+      {
+       "h": "送",
+       "p": "song4",
+       "vi": "tặng"
+      },
+      {
+       "h": "歲",
+       "p": "sui4",
+       "vi": "tuổi"
+      },
+      {
+       "h": "所以",
+       "p": "suo3 yi3",
+       "vi": "cho nên"
+      }
+     ],
+     "say": "思",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "spread",
+       "k": 0.5,
+       "o": 0.1
+      }
+     ],
+     "voiced": false
+    }
+   ]
+  }
+ ],
+ "finals": [
+  {
+   "id": "simple",
+   "title": "Nguyên âm đơn: a o e ê i u ü",
+   "place": "Vị trí lưỡi: cao/thấp, trước/sau; môi tròn hay bành",
+   "intro": "Giữ lưỡi và môi đứng yên suốt âm. Ba âm người Việt hay sai nhất: e (không phải 'e'), ü (không phải 'u'), o (gần 'ô').",
+   "sounds": [
+    {
+     "id": "a",
+     "py": "a",
+     "zy": "ㄚ",
+     "ipa": "[a]",
+     "m": [
+      "a"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "Lưỡi hạ thấp, nằm phẳng; hàm mở rộng.",
+     "lips": "Môi mở tự nhiên.",
+     "breath": "",
+     "voice": "",
+     "vi": "Giống 'a' tiếng Việt.",
+     "mistake": "Ít sai. Chú ý: trong ian/yan, chữ a đọc gần 'ê' (天 tiān = 'thiên').",
+     "tw": "",
+     "ex": [
+      {
+       "h": "他",
+       "p": "ta1",
+       "vi": "anh ấy"
+      },
+      {
+       "h": "八",
+       "p": "ba1",
+       "vi": "tám"
+      },
+      {
+       "h": "大",
+       "p": "da4",
+       "vi": "to"
+      },
+      {
+       "h": "怕",
+       "p": "pa4",
+       "vi": "sợ"
+      }
+     ],
+     "say": "",
+     "spell": "Đứng một mình viết a.",
+     "tip": "",
+     "lip": [
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 1.0
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "o",
+     "py": "o",
+     "zy": "ㄛ",
+     "ipa": "[o]~[uo]",
+     "m": [
+      "o"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "Lưỡi lùi về sau, nâng vừa.",
+     "lips": "Môi tròn, hơi chu.",
+     "breath": "",
+     "voice": "",
+     "vi": "Gần 'ô' tiếng Việt (không phải 'o'); sau b p m f có một chút 'u' lướt ở đầu: 波 bō ≈ 'buô'.",
+     "mistake": "Đọc thành 'o' Việt (mở, như 'bo') nên nghe quá rộng.",
+     "tw": "",
+     "ex": [
+      {
+       "h": "我",
+       "p": "wo3",
+       "vi": "tôi"
+      },
+      {
+       "h": "摸",
+       "p": "mo1",
+       "vi": "sờ"
+      },
+      {
+       "h": "佛",
+       "p": "fo2",
+       "vi": "Phật"
+      },
+      {
+       "h": "婆婆",
+       "p": "po2 po5",
+       "vi": "bà"
+      }
+     ],
+     "say": "",
+     "spell": "Chỉ đứng sau b p m f (bo po mo fo). Ở chỗ khác viết uo: 我 wǒ, 多 duō, 國 guó.",
+     "tip": "",
+     "lip": [
+      {
+       "s": "round",
+       "k": 0.7,
+       "o": 0.45
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "e",
+     "py": "e",
+     "zy": "ㄜ",
+     "ipa": "[ɤ]",
+     "m": [
+      "e"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "Lưỡi lùi về sau và nâng vừa, như khi đọc 'ô'.",
+     "lips": "Môi KHÔNG tròn, hơi kéo sang hai bên.",
+     "breath": "",
+     "voice": "",
+     "vi": "Gần 'ơ' tiếng Việt nhưng lưỡi lùi sâu hơn; nhiều người nghe như 'ư' lướt sang 'ơ' ('ưa'): 喝 hē ≈ 'hưa'.",
+     "mistake": "Đọc thành 'e' tiếng Việt: 喝 hē thành 'he', 車 chē thành 'che'. Chữ e pinyin KHÔNG BAO GIỜ là 'e' Việt (trừ trong ie, üe).",
+     "tw": "",
+     "ex": [
+      {
+       "h": "喝",
+       "p": "he1",
+       "vi": "uống"
+      },
+      {
+       "h": "餓",
+       "p": "e4",
+       "vi": "đói"
+      },
+      {
+       "h": "哥哥",
+       "p": "ge1 ge5",
+       "vi": "anh trai"
+      },
+      {
+       "h": "車",
+       "p": "che1",
+       "vi": "xe"
+      },
+      {
+       "h": "熱",
+       "p": "re4",
+       "vi": "nóng"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "spread",
+       "k": 0.3,
+       "o": 0.4
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "ê",
+     "py": "ê",
+     "zy": "ㄝ",
+     "ipa": "[ɛ]~[e]",
+     "m": [
+      "eh"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "Lưỡi ở phía trước, nâng vừa.",
+     "lips": "Môi bành nhẹ.",
+     "breath": "",
+     "voice": "",
+     "vi": "Gần 'ê' tiếng Việt, mở hơn một chút (giữa 'ê' và 'e').",
+     "mistake": "",
+     "tw": "",
+     "ex": [
+      {
+       "h": "謝謝",
+       "p": "xie4 xie5",
+       "vi": "cảm ơn"
+      },
+      {
+       "h": "也",
+       "p": "ye3",
+       "vi": "cũng"
+      },
+      {
+       "h": "學",
+       "p": "xue2",
+       "vi": "học"
+      }
+     ],
+     "say": "",
+     "spell": "Hầu như chỉ gặp trong ie và üe; khi đó viết e: 謝 xiè, 月 yuè.",
+     "tip": "",
+     "lip": [
+      {
+       "s": "spread",
+       "k": 0.5,
+       "o": 0.45
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "i",
+     "py": "i",
+     "zy": "ㄧ",
+     "ipa": "[i]",
+     "m": [
+      "i"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "Lưỡi đưa ra trước và nâng cao sát vòm cứng; đầu lưỡi tì sau răng dưới.",
+     "lips": "Môi bành (kéo ngang như cười).",
+     "breath": "",
+     "voice": "",
+     "vi": "Giống 'i' tiếng Việt, căng hơn.",
+     "mistake": "Đọc 'i' sau z c s zh ch sh r: đó là âm khác (xem 'i đặc biệt'). 四 sì không phải 'xi'.",
+     "tw": "",
+     "ex": [
+      {
+       "h": "一",
+       "p": "yi1",
+       "vi": "một"
+      },
+      {
+       "h": "你",
+       "p": "ni3",
+       "vi": "bạn"
+      },
+      {
+       "h": "七",
+       "p": "qi1",
+       "vi": "bảy"
+      },
+      {
+       "h": "米",
+       "p": "mi3",
+       "vi": "gạo"
+      }
+     ],
+     "say": "",
+     "spell": "Đứng một mình viết yi; làm âm đệm viết y- (ya, ye, yao, you, yan, yin, yang, ying).",
+     "tip": "",
+     "lip": [
+      {
+       "s": "spread",
+       "k": 1.0,
+       "o": 0.12
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "u",
+     "py": "u",
+     "zy": "ㄨ",
+     "ipa": "[u]",
+     "m": [
+      "u"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "Lưỡi lùi về sau và nâng cao.",
+     "lips": "Môi tròn, chu ra nhiều.",
+     "breath": "",
+     "voice": "",
+     "vi": "Giống 'u' tiếng Việt, môi chu nhiều hơn.",
+     "mistake": "Sau j q x y, chữ u là ü chứ không phải u (去 qù, 魚 yú).",
+     "tw": "",
+     "ex": [
+      {
+       "h": "五",
+       "p": "wu3",
+       "vi": "năm"
+      },
+      {
+       "h": "不",
+       "p": "bu4",
+       "vi": "không"
+      },
+      {
+       "h": "書",
+       "p": "shu1",
+       "vi": "sách"
+      },
+      {
+       "h": "路",
+       "p": "lu4",
+       "vi": "đường"
+      }
+     ],
+     "say": "",
+     "spell": "Đứng một mình viết wu; làm âm đệm viết w- (wa, wo, wai, wei, wan, wen, wang, weng).",
+     "tip": "",
+     "lip": [
+      {
+       "s": "round",
+       "k": 1.0,
+       "o": 0.15
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "ü",
+     "py": "ü",
+     "zy": "ㄩ",
+     "ipa": "[y]",
+     "m": [
+      "yu"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "Lưỡi y như khi đọc i: ở trước, nâng cao, đầu lưỡi tì răng dưới.",
+     "lips": "Môi tròn, chu ra như đọc u.",
+     "breath": "",
+     "voice": "",
+     "vi": "Tiếng Việt không có. Cách tập: đọc 'i' kéo dài, rồi từ từ chu môi tròn lại; lưỡi giữ nguyên, không dịch chuyển.",
+     "mistake": "Đọc thành 'u' (雨 yǔ thành 五 wǔ) hoặc thành 'uy' (u lướt sang i, lưỡi di chuyển). ü là MỘT âm: lưỡi và môi đứng yên.",
+     "tw": "Chú âm luôn ghi ㄩ nên không bao giờ nhầm: 去 = ㄑㄩˋ.",
+     "ex": [
+      {
+       "h": "魚",
+       "p": "yu2",
+       "vi": "cá"
+      },
+      {
+       "h": "女",
+       "p": "nv3",
+       "vi": "nữ"
+      },
+      {
+       "h": "去",
+       "p": "qu4",
+       "vi": "đi"
+      },
+      {
+       "h": "綠",
+       "p": "lv4",
+       "vi": "xanh lá"
+      }
+     ],
+     "say": "",
+     "spell": "Sau j q x và y viết u (居 jū, 去 qù, 須 xū, 魚 yú); sau n l viết ü (女 nǚ, 綠 lǜ) để phân biệt với nu, lu.",
+     "tip": "",
+     "lip": [
+      {
+       "s": "round",
+       "k": 1.0,
+       "o": 0.12
+      }
+     ],
+     "voiced": true,
+     "pair": [
+      {
+       "h": "五",
+       "p": "wu3",
+       "vi": "năm"
+      },
+      {
+       "h": "雨",
+       "p": "yu3",
+       "vi": "mưa"
+      }
+     ],
+     "pairNote": "u / ü chu môi, lưỡi trước"
+    }
+   ]
+  },
+  {
+   "id": "diph",
+   "title": "Vần kép: ai ei ao ou",
+   "place": "Lưỡi trượt từ nguyên âm đầu sang nguyên âm cuối",
+   "intro": "Đọc liền một hơi; nguyên âm đầu rõ và dài hơn, nguyên âm cuối lướt nhẹ.",
+   "sounds": [
+    {
+     "id": "ai",
+     "py": "ai",
+     "zy": "ㄞ",
+     "ipa": "[ai]",
+     "m": [
+      "a",
+      "i"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "Từ 'a' (lưỡi thấp) trượt lên 'i' (lưỡi cao, trước).",
+     "lips": "Môi từ mở rộng sang bành.",
+     "breath": "",
+     "voice": "",
+     "vi": "Giống 'ai' tiếng Việt.",
+     "mistake": "",
+     "tw": "",
+     "ex": [
+      {
+       "h": "愛",
+       "p": "ai4",
+       "vi": "yêu"
+      },
+      {
+       "h": "來",
+       "p": "lai2",
+       "vi": "đến"
+      },
+      {
+       "h": "買",
+       "p": "mai3",
+       "vi": "mua"
+      },
+      {
+       "h": "菜",
+       "p": "cai4",
+       "vi": "món ăn"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 1.0
+      },
+      {
+       "s": "spread",
+       "k": 1.0,
+       "o": 0.12
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "ei",
+     "py": "ei",
+     "zy": "ㄟ",
+     "ipa": "[ei]",
+     "m": [
+      "eh",
+      "i"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "Từ 'ê' trượt lên 'i'.",
+     "lips": "Môi bành.",
+     "breath": "",
+     "voice": "",
+     "vi": "Gần 'ây' tiếng Việt; chính xác hơn là 'ê' lướt sang 'i' (ê-i).",
+     "mistake": "Đọc thành 'ơi' hoặc 'e-i' quá mở.",
+     "tw": "",
+     "ex": [
+      {
+       "h": "給",
+       "p": "gei3",
+       "vi": "cho"
+      },
+      {
+       "h": "黑",
+       "p": "hei1",
+       "vi": "đen"
+      },
+      {
+       "h": "美",
+       "p": "mei3",
+       "vi": "đẹp"
+      },
+      {
+       "h": "飛",
+       "p": "fei1",
+       "vi": "bay"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "spread",
+       "k": 0.5,
+       "o": 0.45
+      },
+      {
+       "s": "spread",
+       "k": 1.0,
+       "o": 0.12
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "ao",
+     "py": "ao",
+     "zy": "ㄠ",
+     "ipa": "[ɑu]",
+     "m": [
+      "a_back",
+      "u"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "Từ 'a' (lưỡi thấp, lùi sau) trượt về 'u'.",
+     "lips": "Môi tròn dần ở cuối.",
+     "breath": "",
+     "voice": "",
+     "vi": "Giống 'ao' tiếng Việt.",
+     "mistake": "",
+     "tw": "",
+     "ex": [
+      {
+       "h": "好",
+       "p": "hao3",
+       "vi": "tốt"
+      },
+      {
+       "h": "老",
+       "p": "lao3",
+       "vi": "già"
+      },
+      {
+       "h": "跑",
+       "p": "pao3",
+       "vi": "chạy"
+      },
+      {
+       "h": "早",
+       "p": "zao3",
+       "vi": "sớm"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.9
+      },
+      {
+       "s": "round",
+       "k": 1.0,
+       "o": 0.15
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "ou",
+     "py": "ou",
+     "zy": "ㄡ",
+     "ipa": "[ou]",
+     "m": [
+      "o",
+      "u"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "Từ 'ô' trượt về 'u'; lưỡi ở phía sau suốt.",
+     "lips": "Môi tròn suốt âm.",
+     "breath": "",
+     "voice": "",
+     "vi": "Gần 'âu' tiếng Việt nhưng môi tròn hơn: ô-u.",
+     "mistake": "Đọc thành 'âu' bẹt môi, hoặc thành 'ao'.",
+     "tw": "",
+     "ex": [
+      {
+       "h": "走",
+       "p": "zou3",
+       "vi": "đi"
+      },
+      {
+       "h": "手",
+       "p": "shou3",
+       "vi": "tay"
+      },
+      {
+       "h": "都",
+       "p": "dou1",
+       "vi": "đều"
+      },
+      {
+       "h": "狗",
+       "p": "gou3",
+       "vi": "chó"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "round",
+       "k": 0.7,
+       "o": 0.45
+      },
+      {
+       "s": "round",
+       "k": 1.0,
+       "o": 0.15
+      }
+     ],
+     "voiced": true
+    }
+   ]
+  },
+  {
+   "id": "nasal",
+   "title": "Vần mũi: an en ang eng ong",
+   "place": "-n: đầu lưỡi chạm lợi trên · -ng: cuống lưỡi chạm vòm mềm",
+   "intro": "Hai đuôi -n và -ng phân biệt nghĩa (反 fǎn / 訪 fǎng). -n: kết thúc bằng đầu lưỡi chạm lợi. -ng: đầu lưỡi thả xuống, cuống lưỡi nâng, hơi ra mũi.",
+   "sounds": [
+    {
+     "id": "an",
+     "py": "an",
+     "zy": "ㄢ",
+     "ipa": "[an]",
+     "m": [
+      "a",
+      "n"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "Lưỡi thấp ('a') rồi đầu lưỡi đưa lên chạm lợi trên để kết thúc bằng n.",
+     "lips": "Môi mở rồi khép nhẹ.",
+     "breath": "",
+     "voice": "",
+     "vi": "Giống 'an' tiếng Việt.",
+     "mistake": "Đọc thành ang (đầu lưỡi không chạm lợi).",
+     "tw": "Người Đài nói nhanh đôi khi lẫn -n/-ng; giọng chuẩn vẫn phân biệt.",
+     "ex": [
+      {
+       "h": "飯",
+       "p": "fan4",
+       "vi": "cơm"
+      },
+      {
+       "h": "看",
+       "p": "kan4",
+       "vi": "xem"
+      },
+      {
+       "h": "三",
+       "p": "san1",
+       "vi": "ba"
+      },
+      {
+       "h": "晚上",
+       "p": "wan3 shang4",
+       "vi": "buổi tối"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 1.0
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.22
+      }
+     ],
+     "voiced": true,
+     "pair": [
+      {
+       "h": "反",
+       "p": "fan3",
+       "vi": "ngược"
+      },
+      {
+       "h": "訪",
+       "p": "fang3",
+       "vi": "thăm"
+      }
+     ],
+     "pairNote": "-n / -ng"
+    },
+    {
+     "id": "en",
+     "py": "en",
+     "zy": "ㄣ",
+     "ipa": "[ən]",
+     "m": [
+      "schwa",
+      "n"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "'ơ' ngắn rồi đầu lưỡi chạm lợi (n).",
+     "lips": "Môi tự nhiên.",
+     "breath": "",
+     "voice": "",
+     "vi": "Giống 'ân' tiếng Việt: 很 hěn ≈ 'hẩn'.",
+     "mistake": "Đọc thành 'en' tiếng Việt (e mở).",
+     "tw": "",
+     "ex": [
+      {
+       "h": "很",
+       "p": "hen3",
+       "vi": "rất"
+      },
+      {
+       "h": "人",
+       "p": "ren2",
+       "vi": "người"
+      },
+      {
+       "h": "門",
+       "p": "men2",
+       "vi": "cửa"
+      },
+      {
+       "h": "本",
+       "p": "ben3",
+       "vi": "quyển"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.35
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.22
+      }
+     ],
+     "voiced": true,
+     "pair": [
+      {
+       "h": "根",
+       "p": "gen1",
+       "vi": "rễ"
+      },
+      {
+       "h": "更",
+       "p": "geng1",
+       "vi": "thay đổi"
+      }
+     ],
+     "pairNote": "-en / -eng"
+    },
+    {
+     "id": "ang",
+     "py": "ang",
+     "zy": "ㄤ",
+     "ipa": "[ɑŋ]",
+     "m": [
+      "a_back",
+      "ng"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "'a' lùi về sau, kết thúc bằng cuống lưỡi chạm vòm mềm; đầu lưỡi thả xuống.",
+     "lips": "Môi mở.",
+     "breath": "",
+     "voice": "",
+     "vi": "Giống 'ang' tiếng Việt.",
+     "mistake": "Lẫn với an.",
+     "tw": "",
+     "ex": [
+      {
+       "h": "忙",
+       "p": "mang2",
+       "vi": "bận"
+      },
+      {
+       "h": "上",
+       "p": "shang4",
+       "vi": "trên"
+      },
+      {
+       "h": "湯",
+       "p": "tang1",
+       "vi": "canh"
+      },
+      {
+       "h": "房間",
+       "p": "fang2 jian1",
+       "vi": "phòng"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.9
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.3
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "eng",
+     "py": "eng",
+     "zy": "ㄥ",
+     "ipa": "[əŋ]",
+     "m": [
+      "schwa",
+      "ng"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "'ơ' rồi cuống lưỡi chạm vòm mềm (ng).",
+     "lips": "Môi tự nhiên, không tròn.",
+     "breath": "",
+     "voice": "",
+     "vi": "Giống 'âng' tiếng Việt: 冷 lěng ≈ 'lẩng'.",
+     "mistake": "Đọc tròn môi thành 'ung/ông' (朋 péng thành 'púng').",
+     "tw": "Người Đài hay lẫn en/eng và in/ing (冷 lěng nghe gần 'lěn'). Bạn nên đọc chuẩn, nhưng cần nghe hiểu cả hai.",
+     "ex": [
+      {
+       "h": "冷",
+       "p": "leng3",
+       "vi": "lạnh"
+      },
+      {
+       "h": "朋友",
+       "p": "peng2 you3",
+       "vi": "bạn"
+      },
+      {
+       "h": "等",
+       "p": "deng3",
+       "vi": "đợi"
+      },
+      {
+       "h": "風",
+       "p": "feng1",
+       "vi": "gió"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.35
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.3
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "ong",
+     "py": "ong",
+     "zy": "ㄨㄥ",
+     "ipa": "[ʊŋ]",
+     "m": [
+      "u",
+      "ng"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "Lưỡi lùi sau, nâng cao như 'u', kết thúc bằng cuống lưỡi chạm vòm mềm.",
+     "lips": "Môi tròn và GIỮ HÉ MỞ đến hết âm.",
+     "breath": "",
+     "voice": "",
+     "vi": "Gần 'ung' tiếng Việt, NHƯNG tiếng Việt khép hai môi khi kết thúc 'ung/ông' (má hơi phồng). Tiếng Hoa không khép môi.",
+     "mistake": "Khép môi ở cuối như 'ông' Việt: 中 zhōng nghe thành 'trôm'.",
+     "tw": "Chú âm ghi ㄨㄥ (u + eng).",
+     "ex": [
+      {
+       "h": "中",
+       "p": "zhong1",
+       "vi": "giữa"
+      },
+      {
+       "h": "東",
+       "p": "dong1",
+       "vi": "đông"
+      },
+      {
+       "h": "紅",
+       "p": "hong2",
+       "vi": "đỏ"
+      },
+      {
+       "h": "同學",
+       "p": "tong2 xue2",
+       "vi": "bạn học"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "round",
+       "k": 1.0,
+       "o": 0.15
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.3
+      }
+     ],
+     "voiced": true
+    }
+   ]
+  },
+  {
+   "id": "er",
+   "title": "Vần cong lưỡi: er",
+   "place": "Đọc 'ơ' rồi cong đầu lưỡi lên",
+   "intro": "Âm hiếm ở Đài Loan nhưng gặp trong những từ rất thông dụng (二, 兒子).",
+   "sounds": [
+    {
+     "id": "er",
+     "py": "er",
+     "zy": "ㄦ",
+     "ipa": "[ɚ]~[aɚ]",
+     "m": [
+      "schwa",
+      "er"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "Đọc 'ơ' rồi cong đầu lưỡi lên phía vòm (không chạm).",
+     "lips": "Môi tự nhiên.",
+     "breath": "",
+     "voice": "",
+     "vi": "Tiếng Việt không có. Gần 'ơ' + 'r' kiểu Anh-Mỹ ('her').",
+     "mistake": "Đọc thành 'ơ' không cong, hoặc 'ơ-rờ' hai âm.",
+     "tw": "Ở Đài Loan chỉ gặp trong vài chữ (二 兒 耳 而). Người Đài hầu như KHÔNG nhi hoá (兒化) như Bắc Kinh: nói 一點 yìdiǎn, 哪裡 nǎlǐ, 一下 yíxià thay vì 一點兒, 哪兒. 二 èr ở Đài Loan thường mở miệng rộng, nghe gần 'ar'.",
+     "ex": [
+      {
+       "h": "二",
+       "p": "er4",
+       "vi": "hai"
+      },
+      {
+       "h": "兒子",
+       "p": "er2 zi5",
+       "vi": "con trai"
+      },
+      {
+       "h": "耳朵",
+       "p": "er3 duo5",
+       "vi": "tai"
+      },
+      {
+       "h": "而且",
+       "p": "er2 qie3",
+       "vi": "hơn nữa"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.35
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.35
+      }
+     ],
+     "voiced": true
+    }
+   ]
+  },
+  {
+   "id": "imed",
+   "title": "Vần có âm đệm i-",
+   "place": "Bắt đầu bằng i lướt nhanh, rồi tới vần chính",
+   "intro": "i- lướt rất nhanh, vần chính mới là phần rõ. Đứng đầu âm tiết viết y- (ya, ye, yao, you, yan, yin, yang, ying, yong).",
+   "sounds": [
+    {
+     "id": "ia",
+     "py": "ia",
+     "zy": "ㄧㄚ",
+     "ipa": "[ja]",
+     "m": [
+      "i",
+      "a"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "i lướt nhanh sang a.",
+     "lips": "Môi từ bành sang mở.",
+     "breath": "",
+     "voice": "",
+     "vi": "Nhấn vào a: 家 jiā ≈ 'chi-a'. Không đọc như 'ia' tiếng Việt (mía), vì ở đó a gần như mất.",
+     "mistake": "Đọc 'ia' Việt: a quá yếu.",
+     "tw": "",
+     "ex": [
+      {
+       "h": "家",
+       "p": "jia1",
+       "vi": "nhà"
+      },
+      {
+       "h": "下",
+       "p": "xia4",
+       "vi": "dưới"
+      },
+      {
+       "h": "夏天",
+       "p": "xia4 tian1",
+       "vi": "mùa hè"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "spread",
+       "k": 1.0,
+       "o": 0.12
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 1.0
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "ie",
+     "py": "ie",
+     "zy": "ㄧㄝ",
+     "ipa": "[jɛ]",
+     "m": [
+      "i",
+      "eh"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "i lướt sang ê.",
+     "lips": "Môi bành.",
+     "breath": "",
+     "voice": "",
+     "vi": "Gần 'iê' (tiên, biết): 謝 xiè ≈ 'xiê'.",
+     "mistake": "Đọc thành 'ia'.",
+     "tw": "",
+     "ex": [
+      {
+       "h": "謝謝",
+       "p": "xie4 xie5",
+       "vi": "cảm ơn"
+      },
+      {
+       "h": "姐姐",
+       "p": "jie3 jie5",
+       "vi": "chị"
+      },
+      {
+       "h": "也",
+       "p": "ye3",
+       "vi": "cũng"
+      },
+      {
+       "h": "寫",
+       "p": "xie3",
+       "vi": "viết"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "spread",
+       "k": 1.0,
+       "o": 0.12
+      },
+      {
+       "s": "spread",
+       "k": 0.5,
+       "o": 0.45
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "iao",
+     "py": "iao",
+     "zy": "ㄧㄠ",
+     "ipa": "[jɑu]",
+     "m": [
+      "i",
+      "a_back",
+      "u"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "i → a → u liền một hơi.",
+     "lips": "Môi bành, mở, rồi tròn.",
+     "breath": "",
+     "voice": "",
+     "vi": "Gần 'iêu' nhưng a rõ hơn: 'i-ao'. 小 xiǎo ≈ 'xi-ảo'.",
+     "mistake": "Đọc thành 'iêu' Việt (mất a).",
+     "tw": "",
+     "ex": [
+      {
+       "h": "小",
+       "p": "xiao3",
+       "vi": "nhỏ"
+      },
+      {
+       "h": "要",
+       "p": "yao4",
+       "vi": "muốn"
+      },
+      {
+       "h": "叫",
+       "p": "jiao4",
+       "vi": "gọi, tên là"
+      },
+      {
+       "h": "票",
+       "p": "piao4",
+       "vi": "vé"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "spread",
+       "k": 1.0,
+       "o": 0.12
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.9
+      },
+      {
+       "s": "round",
+       "k": 1.0,
+       "o": 0.15
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "iu",
+     "py": "iu (iou)",
+     "zy": "ㄧㄡ",
+     "ipa": "[jou]",
+     "m": [
+      "i",
+      "o",
+      "u"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "Viết tắt của iou: i → ô → u.",
+     "lips": "Môi từ bành sang tròn.",
+     "breath": "",
+     "voice": "",
+     "vi": "Gần 'iêu/iâu' có chút 'ô' ở giữa, rõ nhất ở thanh 3 và 4: 六 liù ≈ 'liôu'.",
+     "mistake": "Đọc 'iu' Việt quá ngắn, mất 'ô'.",
+     "tw": "Chú âm ghi đủ ㄧㄡ nên thấy rõ có 'ô' ở giữa.",
+     "ex": [
+      {
+       "h": "六",
+       "p": "liu4",
+       "vi": "sáu"
+      },
+      {
+       "h": "九",
+       "p": "jiu3",
+       "vi": "chín"
+      },
+      {
+       "h": "有",
+       "p": "you3",
+       "vi": "có"
+      },
+      {
+       "h": "牛",
+       "p": "niu2",
+       "vi": "bò"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "spread",
+       "k": 1.0,
+       "o": 0.12
+      },
+      {
+       "s": "round",
+       "k": 0.7,
+       "o": 0.45
+      },
+      {
+       "s": "round",
+       "k": 1.0,
+       "o": 0.15
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "ian",
+     "py": "ian",
+     "zy": "ㄧㄢ",
+     "ipa": "[jɛn]",
+     "m": [
+      "i",
+      "eh",
+      "n"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "i → ê → n. Chữ a ở đây đọc gần 'ê' vì bị i và n kéo lên.",
+     "lips": "Môi bành.",
+     "breath": "",
+     "voice": "",
+     "vi": "Đọc 'iên' (tiên, điện), KHÔNG đọc 'ian'. 天 tiān ≈ 'thiên'.",
+     "mistake": "Đọc đúng mặt chữ 'i-an'.",
+     "tw": "",
+     "ex": [
+      {
+       "h": "天",
+       "p": "tian1",
+       "vi": "trời"
+      },
+      {
+       "h": "點",
+       "p": "dian3",
+       "vi": "điểm, giờ"
+      },
+      {
+       "h": "見",
+       "p": "jian4",
+       "vi": "gặp"
+      },
+      {
+       "h": "錢",
+       "p": "qian2",
+       "vi": "tiền"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "spread",
+       "k": 1.0,
+       "o": 0.12
+      },
+      {
+       "s": "spread",
+       "k": 0.5,
+       "o": 0.45
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.22
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "in",
+     "py": "in",
+     "zy": "ㄧㄣ",
+     "ipa": "[in]",
+     "m": [
+      "i",
+      "n"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "i rồi đầu lưỡi chạm lợi (n).",
+     "lips": "Môi bành.",
+     "breath": "",
+     "voice": "",
+     "vi": "Gần 'in' tiếng Việt.",
+     "mistake": "Lẫn với ing.",
+     "tw": "Người Đài hay lẫn in/ing; giọng chuẩn vẫn phân biệt.",
+     "ex": [
+      {
+       "h": "新",
+       "p": "xin1",
+       "vi": "mới"
+      },
+      {
+       "h": "今天",
+       "p": "jin1 tian1",
+       "vi": "hôm nay"
+      },
+      {
+       "h": "您",
+       "p": "nin2",
+       "vi": "ngài"
+      },
+      {
+       "h": "音樂",
+       "p": "yin1 yue4",
+       "vi": "âm nhạc"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "spread",
+       "k": 1.0,
+       "o": 0.12
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.22
+      }
+     ],
+     "voiced": true,
+     "pair": [
+      {
+       "h": "新",
+       "p": "xin1",
+       "vi": "mới"
+      },
+      {
+       "h": "星",
+       "p": "xing1",
+       "vi": "sao"
+      }
+     ],
+     "pairNote": "-in / -ing"
+    },
+    {
+     "id": "iang",
+     "py": "iang",
+     "zy": "ㄧㄤ",
+     "ipa": "[jɑŋ]",
+     "m": [
+      "i",
+      "a_back",
+      "ng"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "i → a (lùi sau) → ng.",
+     "lips": "Môi bành rồi mở.",
+     "breath": "",
+     "voice": "",
+     "vi": "Gần 'i-ang' (như 'giang' giọng Nam).",
+     "mistake": "",
+     "tw": "",
+     "ex": [
+      {
+       "h": "想",
+       "p": "xiang3",
+       "vi": "nghĩ, muốn"
+      },
+      {
+       "h": "兩",
+       "p": "liang3",
+       "vi": "hai"
+      },
+      {
+       "h": "講",
+       "p": "jiang3",
+       "vi": "nói"
+      },
+      {
+       "h": "一樣",
+       "p": "yi1 yang4",
+       "vi": "giống nhau"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "spread",
+       "k": 1.0,
+       "o": 0.12
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.9
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.3
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "ing",
+     "py": "ing",
+     "zy": "ㄧㄥ",
+     "ipa": "[iŋ]~[iəŋ]",
+     "m": [
+      "i",
+      "ng"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "i rồi cuống lưỡi nâng chạm vòm mềm; nhiều người chen nhẹ 'ơ': 'i(ơ)ng'.",
+     "lips": "Môi bành.",
+     "breath": "",
+     "voice": "",
+     "vi": "Gần 'inh' tiếng Việt, nhưng cuối âm lưỡi lùi về sau hơn, không bẹt.",
+     "mistake": "Đọc thành in.",
+     "tw": "",
+     "ex": [
+      {
+       "h": "星期",
+       "p": "xing1 qi2",
+       "vi": "tuần"
+      },
+      {
+       "h": "聽",
+       "p": "ting1",
+       "vi": "nghe"
+      },
+      {
+       "h": "名字",
+       "p": "ming2 zi5",
+       "vi": "tên"
+      },
+      {
+       "h": "請",
+       "p": "qing3",
+       "vi": "mời"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "spread",
+       "k": 1.0,
+       "o": 0.12
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.3
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "iong",
+     "py": "iong",
+     "zy": "ㄩㄥ",
+     "ipa": "[jʊŋ]",
+     "m": [
+      "i",
+      "u",
+      "ng"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "i lướt nhanh sang 'ung' (môi tròn), kết thúc bằng ng.",
+     "lips": "Môi tròn.",
+     "breath": "",
+     "voice": "",
+     "vi": "Gần 'iung' (như 'dung' giọng Nam).",
+     "mistake": "Khép môi ở cuối như tiếng Việt.",
+     "tw": "Chú âm ghi ㄩㄥ.",
+     "ex": [
+      {
+       "h": "用",
+       "p": "yong4",
+       "vi": "dùng"
+      },
+      {
+       "h": "窮",
+       "p": "qiong2",
+       "vi": "nghèo"
+      },
+      {
+       "h": "熊",
+       "p": "xiong2",
+       "vi": "gấu"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "spread",
+       "k": 1.0,
+       "o": 0.12
+      },
+      {
+       "s": "round",
+       "k": 1.0,
+       "o": 0.15
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.3
+      }
+     ],
+     "voiced": true
+    }
+   ]
+  },
+  {
+   "id": "umed",
+   "title": "Vần có âm đệm u-",
+   "place": "Bắt đầu bằng u tròn môi lướt nhanh",
+   "intro": "u- lướt nhanh với môi tròn. Đứng đầu âm tiết viết w- (wa, wo, wai, wei, wan, wen, wang, weng).",
+   "sounds": [
+    {
+     "id": "ua",
+     "py": "ua",
+     "zy": "ㄨㄚ",
+     "ipa": "[wa]",
+     "m": [
+      "u",
+      "a"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "u lướt sang a.",
+     "lips": "Môi tròn rồi mở.",
+     "breath": "",
+     "voice": "",
+     "vi": "Giống 'oa' tiếng Việt (hoa).",
+     "mistake": "",
+     "tw": "",
+     "ex": [
+      {
+       "h": "花",
+       "p": "hua1",
+       "vi": "hoa"
+      },
+      {
+       "h": "話",
+       "p": "hua4",
+       "vi": "lời nói"
+      },
+      {
+       "h": "畫",
+       "p": "hua4",
+       "vi": "vẽ"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "round",
+       "k": 1.0,
+       "o": 0.15
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 1.0
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "uo",
+     "py": "uo",
+     "zy": "ㄨㄛ",
+     "ipa": "[wo]",
+     "m": [
+      "u",
+      "o"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "u lướt sang ô.",
+     "lips": "Môi tròn suốt.",
+     "breath": "",
+     "voice": "",
+     "vi": "Gần 'uô' (muốn, buôn): 多 duō ≈ 'tuô'.",
+     "mistake": "Đọc 'ua' Việt (mua) hoặc 'o' mở.",
+     "tw": "",
+     "ex": [
+      {
+       "h": "多",
+       "p": "duo1",
+       "vi": "nhiều"
+      },
+      {
+       "h": "國",
+       "p": "guo2",
+       "vi": "nước"
+      },
+      {
+       "h": "說",
+       "p": "shuo1",
+       "vi": "nói"
+      },
+      {
+       "h": "我",
+       "p": "wo3",
+       "vi": "tôi"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "round",
+       "k": 1.0,
+       "o": 0.15
+      },
+      {
+       "s": "round",
+       "k": 0.7,
+       "o": 0.45
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "uai",
+     "py": "uai",
+     "zy": "ㄨㄞ",
+     "ipa": "[wai]",
+     "m": [
+      "u",
+      "a",
+      "i"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "u → a → i.",
+     "lips": "Môi tròn, mở, rồi bành.",
+     "breath": "",
+     "voice": "",
+     "vi": "Giống 'oai' tiếng Việt.",
+     "mistake": "",
+     "tw": "",
+     "ex": [
+      {
+       "h": "快",
+       "p": "kuai4",
+       "vi": "nhanh"
+      },
+      {
+       "h": "外",
+       "p": "wai4",
+       "vi": "ngoài"
+      },
+      {
+       "h": "帥",
+       "p": "shuai4",
+       "vi": "đẹp trai"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "round",
+       "k": 1.0,
+       "o": 0.15
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 1.0
+      },
+      {
+       "s": "spread",
+       "k": 1.0,
+       "o": 0.12
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "ui",
+     "py": "ui (uei)",
+     "zy": "ㄨㄟ",
+     "ipa": "[wei]",
+     "m": [
+      "u",
+      "eh",
+      "i"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "Viết tắt của uei: u → ê → i.",
+     "lips": "Môi tròn rồi bành.",
+     "breath": "",
+     "voice": "",
+     "vi": "Gần 'uây' (khuây): 對 duì ≈ 'tuây'. Ở thanh 1, 2 chữ ê ngắn hơn.",
+     "mistake": "Đọc 'ui' Việt (u-i, như 'vui').",
+     "tw": "Chú âm ghi đủ ㄨㄟ.",
+     "ex": [
+      {
+       "h": "對",
+       "p": "dui4",
+       "vi": "đúng"
+      },
+      {
+       "h": "水",
+       "p": "shui3",
+       "vi": "nước"
+      },
+      {
+       "h": "貴",
+       "p": "gui4",
+       "vi": "đắt"
+      },
+      {
+       "h": "會",
+       "p": "hui4",
+       "vi": "biết, sẽ"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "round",
+       "k": 1.0,
+       "o": 0.15
+      },
+      {
+       "s": "spread",
+       "k": 0.5,
+       "o": 0.45
+      },
+      {
+       "s": "spread",
+       "k": 1.0,
+       "o": 0.12
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "uan",
+     "py": "uan",
+     "zy": "ㄨㄢ",
+     "ipa": "[wan]",
+     "m": [
+      "u",
+      "a",
+      "n"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "u → a → n.",
+     "lips": "Môi tròn rồi mở.",
+     "breath": "",
+     "voice": "",
+     "vi": "Giống 'oan' tiếng Việt.",
+     "mistake": "Sau j q x y thì là üan (xem phần ü).",
+     "tw": "",
+     "ex": [
+      {
+       "h": "短",
+       "p": "duan3",
+       "vi": "ngắn"
+      },
+      {
+       "h": "換",
+       "p": "huan4",
+       "vi": "đổi"
+      },
+      {
+       "h": "玩",
+       "p": "wan2",
+       "vi": "chơi"
+      },
+      {
+       "h": "喜歡",
+       "p": "xi3 huan1",
+       "vi": "thích"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "round",
+       "k": 1.0,
+       "o": 0.15
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 1.0
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.22
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "un",
+     "py": "un (uen)",
+     "zy": "ㄨㄣ",
+     "ipa": "[wən]",
+     "m": [
+      "u",
+      "schwa",
+      "n"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "Viết tắt của uen: u → ơ → n.",
+     "lips": "Môi tròn rồi tự nhiên.",
+     "breath": "",
+     "voice": "",
+     "vi": "Gần 'uân' (xuân): 春 chūn ≈ 'chhuân'.",
+     "mistake": "Đọc 'un' Việt (bún). Chú ý: j q x + un là ün (軍 jūn).",
+     "tw": "",
+     "ex": [
+      {
+       "h": "春天",
+       "p": "chun1 tian1",
+       "vi": "mùa xuân"
+      },
+      {
+       "h": "文",
+       "p": "wen2",
+       "vi": "văn"
+      },
+      {
+       "h": "困",
+       "p": "kun4",
+       "vi": "buồn ngủ"
+      },
+      {
+       "h": "順",
+       "p": "shun4",
+       "vi": "thuận"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "round",
+       "k": 1.0,
+       "o": 0.15
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.35
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.22
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "uang",
+     "py": "uang",
+     "zy": "ㄨㄤ",
+     "ipa": "[wɑŋ]",
+     "m": [
+      "u",
+      "a_back",
+      "ng"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "u → a (lùi sau) → ng.",
+     "lips": "Môi tròn rồi mở.",
+     "breath": "",
+     "voice": "",
+     "vi": "Giống 'oang' tiếng Việt.",
+     "mistake": "",
+     "tw": "",
+     "ex": [
+      {
+       "h": "黃",
+       "p": "huang2",
+       "vi": "vàng"
+      },
+      {
+       "h": "王",
+       "p": "wang2",
+       "vi": "họ Vương"
+      },
+      {
+       "h": "床",
+       "p": "chuang2",
+       "vi": "giường"
+      },
+      {
+       "h": "光",
+       "p": "guang1",
+       "vi": "ánh sáng"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "round",
+       "k": 1.0,
+       "o": 0.15
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.9
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.3
+      }
+     ],
+     "voiced": true
+    }
+   ]
+  },
+  {
+   "id": "umlaut",
+   "title": "Vần có âm đệm ü-: üe üan ün",
+   "place": "Bắt đầu bằng ü (lưỡi trước, môi tròn)",
+   "intro": "Sau j q x y viết u nhưng đọc ü: 月 yuè, 學 xué, 全 quán, 軍 jūn.",
+   "sounds": [
+    {
+     "id": "üe",
+     "py": "üe",
+     "zy": "ㄩㄝ",
+     "ipa": "[ɥɛ]",
+     "m": [
+      "yu",
+      "eh"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "ü (lưỡi trước, môi tròn) rồi mở ra 'ê'.",
+     "lips": "Môi tròn rồi bành.",
+     "breath": "",
+     "voice": "",
+     "vi": "Gần 'uyê' (khuyết) nhưng phần đầu phải là ü (lưỡi ở trước) chứ không phải u: 月 yuè.",
+     "mistake": "Đọc 'uê' với u lưỡi sau.",
+     "tw": "",
+     "ex": [
+      {
+       "h": "月",
+       "p": "yue4",
+       "vi": "tháng"
+      },
+      {
+       "h": "學",
+       "p": "xue2",
+       "vi": "học"
+      },
+      {
+       "h": "覺得",
+       "p": "jue2 de5",
+       "vi": "cảm thấy"
+      },
+      {
+       "h": "缺",
+       "p": "que1",
+       "vi": "thiếu"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "round",
+       "k": 1.0,
+       "o": 0.12
+      },
+      {
+       "s": "spread",
+       "k": 0.5,
+       "o": 0.45
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "üan",
+     "py": "üan",
+     "zy": "ㄩㄢ",
+     "ipa": "[ɥɛn]",
+     "m": [
+      "yu",
+      "eh",
+      "n"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "ü → ê → n (a đọc gần 'ê').",
+     "lips": "Môi tròn rồi bành.",
+     "breath": "",
+     "voice": "",
+     "vi": "Gần 'uyên' (nguyên, tuyển): đây là chỗ tiếng Việt gần nhất, chỉ cần đầu âm tròn môi, lưỡi ở trước.",
+     "mistake": "Đọc 'oan' (全 quán thành 'choan').",
+     "tw": "",
+     "ex": [
+      {
+       "h": "遠",
+       "p": "yuan3",
+       "vi": "xa"
+      },
+      {
+       "h": "選",
+       "p": "xuan3",
+       "vi": "chọn"
+      },
+      {
+       "h": "全",
+       "p": "quan2",
+       "vi": "toàn"
+      },
+      {
+       "h": "一元",
+       "p": "yi1 yuan2",
+       "vi": "một đồng"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "round",
+       "k": 1.0,
+       "o": 0.12
+      },
+      {
+       "s": "spread",
+       "k": 0.5,
+       "o": 0.45
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.22
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "ün",
+     "py": "ün",
+     "zy": "ㄩㄣ",
+     "ipa": "[yn]",
+     "m": [
+      "yu",
+      "n"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "ü rồi đầu lưỡi chạm lợi (n).",
+     "lips": "Môi giữ tròn.",
+     "breath": "",
+     "voice": "",
+     "vi": "Tiếng Việt không có. Đọc ü rồi đóng n; gần 'uyn' nhưng không có 'u' lướt.",
+     "mistake": "Đọc 'un' (雲 yún thành 'un').",
+     "tw": "",
+     "ex": [
+      {
+       "h": "雲",
+       "p": "yun2",
+       "vi": "mây"
+      },
+      {
+       "h": "軍人",
+       "p": "jun1 ren2",
+       "vi": "quân nhân"
+      },
+      {
+       "h": "裙子",
+       "p": "qun2 zi5",
+       "vi": "váy"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "round",
+       "k": 1.0,
+       "o": 0.12
+      },
+      {
+       "s": "neutral",
+       "k": 1.0,
+       "o": 0.22
+      }
+     ],
+     "voiced": true
+    }
+   ]
+  },
+  {
+   "id": "special",
+   "title": "i đặc biệt sau z c s / zh ch sh r",
+   "place": "Lưỡi giữ nguyên chỗ của phụ âm, chỉ thêm tiếng (dây thanh rung)",
+   "intro": "Chữ i sau 7 phụ âm này KHÔNG đọc 'i'. Kéo dài phụ âm rồi cho dây thanh rung: nghe như 'ư' hẹp.",
+   "sounds": [
+    {
+     "id": "-i1",
+     "py": "zi ci si",
+     "zy": "ㄗ ㄘ ㄙ",
+     "ipa": "[ɹ̩]",
+     "m": [
+      "i_apical"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "Lưỡi giữ đúng vị trí của s (đầu lưỡi phẳng gần răng trên), không di chuyển; chỉ cho dây thanh rung và kéo dài.",
+     "lips": "Mép môi kéo ngang.",
+     "breath": "",
+     "voice": "",
+     "vi": "Gần 'ư' tiếng Việt nhưng hẹp, có chút tiếng 'z' rung. 四 sì ≈ 'xư', 字 zì ≈ 'tsư'.",
+     "mistake": "Đọc 'i': 四 sì thành 'xi' (nghe như 洗 xǐ hay 西 xī).",
+     "tw": "Chú âm chỉ viết phụ âm, không có vần: 四 = ㄙˋ, 字 = ㄗˋ, 次 = ㄘˋ.",
+     "ex": [
+      {
+       "h": "四",
+       "p": "si4",
+       "vi": "bốn"
+      },
+      {
+       "h": "字",
+       "p": "zi4",
+       "vi": "chữ"
+      },
+      {
+       "h": "次",
+       "p": "ci4",
+       "vi": "lần"
+      },
+      {
+       "h": "自己",
+       "p": "zi4 ji3",
+       "vi": "tự mình"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "spread",
+       "k": 0.5,
+       "o": 0.12
+      }
+     ],
+     "voiced": true
+    },
+    {
+     "id": "-i2",
+     "py": "zhi chi shi ri",
+     "zy": "ㄓ ㄔ ㄕ ㄖ",
+     "ipa": "[ɻ̩]",
+     "m": [
+      "i_retro"
+     ],
+     "air": "vowel",
+     "asp": false,
+     "tongue": "Lưỡi giữ đúng vị trí cong của sh/r, không di chuyển; dây thanh rung, kéo dài.",
+     "lips": "Môi hơi tròn.",
+     "breath": "",
+     "voice": "",
+     "vi": "Gần 'ư' + cong lưỡi (hơi giống 'ơr'). 是 shì ≈ 'sư' uốn lưỡi.",
+     "mistake": "Đọc 'i': 是 shì thành 'si', 吃 chī thành 'chi'.",
+     "tw": "Chú âm chỉ viết phụ âm: 是 = ㄕˋ, 知 = ㄓ, 吃 = ㄔ, 日 = ㄖˋ. Người Đài nói nhanh thường cong lưỡi ít: 是 nghe gần 'sư'.",
+     "ex": [
+      {
+       "h": "是",
+       "p": "shi4",
+       "vi": "là"
+      },
+      {
+       "h": "吃",
+       "p": "chi1",
+       "vi": "ăn"
+      },
+      {
+       "h": "知道",
+       "p": "zhi1 dao4",
+       "vi": "biết"
+      },
+      {
+       "h": "日本",
+       "p": "ri4 ben3",
+       "vi": "Nhật Bản"
+      }
+     ],
+     "say": "",
+     "spell": "",
+     "tip": "",
+     "lip": [
+      {
+       "s": "round",
+       "k": 0.35,
+       "o": 0.22
+      }
+     ],
+     "voiced": true
+    }
+   ]
+  }
+ ],
+ "sandhi": [
+  {
+   "id": "33",
+   "title": "3 + 3 → 2 + 3",
+   "tones": [
+    3,
+    3
+   ],
+   "spoken": [
+    2,
+    3
+   ],
+   "rule": "Hai thanh 3 liền nhau: chữ đầu đọc thành thanh 2.",
+   "how": "Đọc chữ đầu đi lên như thanh 2, chữ sau mới trầm xuống. Pinyin vẫn ghi thanh 3, bạn tự đổi khi đọc.",
+   "tw": "",
+   "ex": [
+    {
+     "h": "你好",
+     "p": "ni3 hao3",
+     "say": "ni2 hao3",
+     "vi": "xin chào"
+    },
+    {
+     "h": "可以",
+     "p": "ke3 yi3",
+     "say": "ke2 yi3",
+     "vi": "có thể"
+    },
+    {
+     "h": "很好",
+     "p": "hen3 hao3",
+     "say": "hen2 hao3",
+     "vi": "rất tốt"
+    },
+    {
+     "h": "水果",
+     "p": "shui3 guo3",
+     "say": "shui2 guo3",
+     "vi": "hoa quả"
+    },
+    {
+     "h": "老闆",
+     "p": "lao3 ban3",
+     "say": "lao2 ban3",
+     "vi": "ông chủ"
+    }
+   ]
+  },
+  {
+   "id": "half3",
+   "title": "Nửa thanh 3",
+   "tones": [
+    3,
+    1
+   ],
+   "spoken": [
+    6,
+    1
+   ],
+   "rule": "Thanh 3 đứng trước thanh 1, 2, 4 hoặc thanh nhẹ: chỉ đọc nửa đầu (thấp, trầm xuống, không lên lại).",
+   "how": "Hạ giọng thấp rồi chuyển ngay sang chữ sau. Đây là cách đọc thanh 3 phổ biến nhất trong câu.",
+   "tw": "Người Đài dùng nửa thanh 3 gần như mọi lúc, kể cả cuối câu.",
+   "ex": [
+    {
+     "h": "老師",
+     "p": "lao3 shi1",
+     "say": "lao3 shi1",
+     "vi": "thầy cô"
+    },
+    {
+     "h": "美國",
+     "p": "mei3 guo2",
+     "say": "mei3 guo2",
+     "vi": "nước Mỹ"
+    },
+    {
+     "h": "好看",
+     "p": "hao3 kan4",
+     "say": "hao3 kan4",
+     "vi": "đẹp"
+    },
+    {
+     "h": "我們",
+     "p": "wo3 men5",
+     "say": "wo3 men5",
+     "vi": "chúng tôi"
+    }
+   ]
+  },
+  {
+   "id": "yi",
+   "title": "一 yī → yí / yì",
+   "tones": [
+    1,
+    4
+   ],
+   "spoken": [
+    2,
+    4
+   ],
+   "rule": "一 trước thanh 4 (và trước 個 đọc nhẹ) → yí. Trước thanh 1, 2, 3 → yì. Đứng một mình, khi đếm số, số thứ tự, cuối từ → giữ yī.",
+   "how": "Nhìn thanh của chữ đứng SAU 一 để quyết định.",
+   "tw": "Ngày tháng và thứ tự giữ yī: 一月 yīyuè (tháng Một), 星期一 xīngqíyī, 第一 dìyī. Từ điển và giáo trình thường ghi thanh gốc yī; bạn phải tự đổi khi đọc.",
+   "ex": [
+    {
+     "h": "一個",
+     "p": "yi1 ge5",
+     "say": "yi2 ge5",
+     "vi": "một cái"
+    },
+    {
+     "h": "一樣",
+     "p": "yi1 yang4",
+     "say": "yi2 yang4",
+     "vi": "giống nhau"
+    },
+    {
+     "h": "一天",
+     "p": "yi1 tian1",
+     "say": "yi4 tian1",
+     "vi": "một ngày"
+    },
+    {
+     "h": "一年",
+     "p": "yi1 nian2",
+     "say": "yi4 nian2",
+     "vi": "một năm"
+    },
+    {
+     "h": "一起",
+     "p": "yi1 qi3",
+     "say": "yi4 qi3",
+     "vi": "cùng nhau"
+    },
+    {
+     "h": "第一",
+     "p": "di4 yi1",
+     "say": "di4 yi1",
+     "vi": "thứ nhất"
+    }
+   ]
+  },
+  {
+   "id": "bu",
+   "title": "不 bù → bú",
+   "tones": [
+    4,
+    4
+   ],
+   "spoken": [
+    2,
+    4
+   ],
+   "rule": "不 trước thanh 4 → bú. Trước thanh 1, 2, 3 giữ bù.",
+   "how": "Chỉ có một trường hợp phải đổi: 不 + thanh 4.",
+   "tw": "Trong câu hỏi 'A 不 A', giọng Bắc Kinh đọc 不 nhẹ; người Đài thường đọc rõ: 好不好 hǎo bù hǎo, 是不是 shì bú shì.",
+   "ex": [
+    {
+     "h": "不是",
+     "p": "bu4 shi4",
+     "say": "bu2 shi4",
+     "vi": "không phải"
+    },
+    {
+     "h": "不要",
+     "p": "bu4 yao4",
+     "say": "bu2 yao4",
+     "vi": "đừng, không cần"
+    },
+    {
+     "h": "不客氣",
+     "p": "bu4 ke4 qi4",
+     "say": "bu2 ke4 qi4",
+     "vi": "đừng khách sáo"
+    },
+    {
+     "h": "不好",
+     "p": "bu4 hao3",
+     "say": "bu4 hao3",
+     "vi": "không tốt"
+    },
+    {
+     "h": "不忙",
+     "p": "bu4 mang2",
+     "say": "bu4 mang2",
+     "vi": "không bận"
+    }
+   ]
+  },
+  {
+   "id": "333",
+   "title": "Ba thanh 3 liền nhau",
+   "tones": [
+    3,
+    3,
+    3
+   ],
+   "spoken": [
+    6,
+    2,
+    3
+   ],
+   "rule": "Chia theo nhóm nghĩa rồi áp dụng 3 + 3 trong từng nhóm. Nói nhanh và tự nhiên thường thành 2-2-3.",
+   "how": "我 | 很好: wǒ (nửa thanh 3) + hén hǎo. 展覽館 (zhǎnlǎn | guǎn): zhán lán guǎn.",
+   "tw": "",
+   "ex": [
+    {
+     "h": "我很好",
+     "p": "wo3 hen3 hao3",
+     "say": "wo3 hen2 hao3",
+     "vi": "tôi rất khỏe"
+    },
+    {
+     "h": "我也有",
+     "p": "wo3 ye3 you3",
+     "say": "wo2 ye2 you3",
+     "vi": "tôi cũng có"
+    },
+    {
+     "h": "小老虎",
+     "p": "xiao3 lao3 hu3",
+     "say": "xiao3 lao2 hu3",
+     "vi": "hổ con"
+    }
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "t": "Đọc pinyin bằng chữ quốc ngữ",
+   "b": "Pinyin dùng chữ cái Latin nhưng giá trị khác hẳn tiếng Việt: p ≠ ph, q ≠ qu, c ≠ c, d ≈ t, b ≈ p, g ≈ c, k ≈ c + hơi, x ≈ x, s ≈ x, e ≈ ơ, ian = iên, ong ≈ ung (không khép môi).",
+   "fix": "Học theo âm thanh (bấm 🔊) và chú âm, đừng đọc theo mặt chữ. Gặp p t k q c ch thì nhớ: bật hơi.",
+   "ex": [
+    {
+     "h": "怕",
+     "p": "pa4",
+     "vi": "p không phải ph"
+    },
+    {
+     "h": "去",
+     "p": "qu4",
+     "vi": "q không phải qu"
+    },
+    {
+     "h": "菜",
+     "p": "cai4",
+     "vi": "c = ts + hơi"
+    },
+    {
+     "h": "喝",
+     "p": "he1",
+     "vi": "e = ơ"
+    }
+   ],
+   "id": "quocngu",
+   "tags": [
+    "init:p",
+    "init:q",
+    "init:c",
+    "init:x",
+    "fin:e",
+    "fin:ian",
+    "fin:ong"
+   ]
+  },
+  {
+   "t": "Thanh 1 không đủ cao",
+   "b": "Thanh ngang tiếng Việt ở giữa giọng, còn thanh 1 ở gần đỉnh giọng. Đọc thấp sẽ nghe như thanh nhẹ, hoặc như đang rơi.",
+   "fix": "Luyện 媽 mā trong mục Thanh điệu và nhìn đồ thị: đường xanh phải nằm trên vạch mức 4–5.",
+   "ex": [
+    {
+     "h": "媽",
+     "p": "ma1",
+     "vi": "mẹ"
+    },
+    {
+     "h": "天",
+     "p": "tian1",
+     "vi": "trời"
+    },
+    {
+     "h": "咖啡",
+     "p": "ka1 fei1",
+     "vi": "cà phê"
+    }
+   ],
+   "id": "tone1",
+   "tags": [
+    "tone:1"
+   ]
+  },
+  {
+   "t": "Không bật hơi p t k q c ch",
+   "b": "Tiếng Việt chỉ có 'th' là bật hơi. Tiếng Hoa có 6 cặp không bật hơi / bật hơi: b/p, d/t, g/k, j/q, z/c, zh/ch, và đây là khác biệt phân biệt nghĩa.",
+   "fix": "Đặt tờ giấy trước miệng: p t k q c ch giấy phải bay, b d g j z zh giấy đứng yên.",
+   "ex": [
+    {
+     "h": "八",
+     "p": "ba1",
+     "vi": "tám"
+    },
+    {
+     "h": "趴",
+     "p": "pa1",
+     "vi": "nằm sấp"
+    },
+    {
+     "h": "肚",
+     "p": "du4",
+     "vi": "bụng"
+    },
+    {
+     "h": "兔",
+     "p": "tu4",
+     "vi": "thỏ"
+    },
+    {
+     "h": "雞",
+     "p": "ji1",
+     "vi": "gà"
+    },
+    {
+     "h": "七",
+     "p": "qi1",
+     "vi": "bảy"
+    }
+   ],
+   "id": "aspiration",
+   "tags": [
+    "init:p",
+    "init:t",
+    "init:k",
+    "init:q",
+    "init:c",
+    "init:ch",
+    "init:b",
+    "init:d",
+    "init:g",
+    "init:j",
+    "init:z",
+    "init:zh"
+   ]
+  },
+  {
+   "t": "Rung dây thanh ở b d g",
+   "b": "b, đ, g tiếng Việt đều rung dây thanh. b d g pinyin thì không: giống p, t, c tiếng Việt.",
+   "fix": "Đặt ngón tay lên cổ họng: khi bắt đầu 爸 bà, 大 dà, 哥 gē không được thấy rung trước nguyên âm.",
+   "ex": [
+    {
+     "h": "爸爸",
+     "p": "ba4 ba5",
+     "vi": "bố"
+    },
+    {
+     "h": "大",
+     "p": "da4",
+     "vi": "to"
+    },
+    {
+     "h": "哥哥",
+     "p": "ge1 ge5",
+     "vi": "anh trai"
+    }
+   ],
+   "id": "voicing",
+   "tags": [
+    "init:b",
+    "init:d",
+    "init:g"
+   ]
+  },
+  {
+   "t": "Lẫn lưỡi phẳng và lưỡi cong",
+   "b": "z c s (lưỡi phẳng, sau răng) khác zh ch sh (lưỡi cong). 四 sì (bốn) và 是 shì (là), 十 shí (mười) và 四十 sìshí (bốn mươi) rất hay bị nhầm.",
+   "fix": "Tập từng cặp với sơ đồ lưỡi. Người Đài cong ít, nhưng bạn vẫn nên phân biệt.",
+   "ex": [
+    {
+     "h": "四",
+     "p": "si4",
+     "vi": "bốn"
+    },
+    {
+     "h": "是",
+     "p": "shi4",
+     "vi": "là"
+    },
+    {
+     "h": "字",
+     "p": "zi4",
+     "vi": "chữ"
+    },
+    {
+     "h": "志",
+     "p": "zhi4",
+     "vi": "chí"
+    }
+   ],
+   "id": "retroflex",
+   "tags": [
+    "init:z",
+    "init:c",
+    "init:s",
+    "init:zh",
+    "init:ch",
+    "init:sh"
+   ]
+  },
+  {
+   "t": "ü đọc thành u hoặc 'uy'",
+   "b": "ü là một nguyên âm (lưỡi như i, môi như u), không lướt. 雨 yǔ (mưa) khác 五 wǔ (năm); 綠 lǜ (xanh lá) khác 路 lù (đường).",
+   "fix": "Đọc 'i' kéo dài rồi chu môi, lưỡi đứng yên.",
+   "ex": [
+    {
+     "h": "雨",
+     "p": "yu3",
+     "vi": "mưa"
+    },
+    {
+     "h": "五",
+     "p": "wu3",
+     "vi": "năm"
+    },
+    {
+     "h": "綠",
+     "p": "lv4",
+     "vi": "xanh lá"
+    },
+    {
+     "h": "路",
+     "p": "lu4",
+     "vi": "đường"
+    }
+   ],
+   "id": "yu",
+   "tags": [
+    "fin:ü",
+    "fin:üe",
+    "fin:üan",
+    "fin:ün"
+   ]
+  },
+  {
+   "t": "Khép môi ở cuối -ong, -ung",
+   "b": "Tiếng Việt khép môi khi kết thúc 'ông', 'ung', 'óc', 'úc'. Tiếng Hoa không khép môi: 中 zhōng, 東 dōng, 紅 hóng phải để miệng hé mở đến hết âm.",
+   "fix": "Soi gương khi đọc: môi không được chạm nhau ở cuối.",
+   "ex": [
+    {
+     "h": "中國",
+     "p": "zhong1 guo2",
+     "vi": "Trung Quốc"
+    },
+    {
+     "h": "東",
+     "p": "dong1",
+     "vi": "đông"
+    },
+    {
+     "h": "紅",
+     "p": "hong2",
+     "vi": "đỏ"
+    }
+   ],
+   "id": "ong",
+   "tags": [
+    "fin:ong",
+    "fin:iong"
+   ]
+  },
+  {
+   "t": "Lẫn -n và -ng",
+   "b": "an/ang, en/eng, in/ing là các vần khác nhau. -n: đầu lưỡi chạm lợi. -ng: đầu lưỡi thả xuống, cuống lưỡi nâng.",
+   "fix": "Đọc chậm, dừng ở cuối âm và cảm nhận lưỡi đang chạm ở đâu.",
+   "ex": [
+    {
+     "h": "反",
+     "p": "fan3",
+     "vi": "ngược"
+    },
+    {
+     "h": "訪",
+     "p": "fang3",
+     "vi": "thăm"
+    },
+    {
+     "h": "新",
+     "p": "xin1",
+     "vi": "mới"
+    },
+    {
+     "h": "星",
+     "p": "xing1",
+     "vi": "sao"
+    }
+   ],
+   "id": "nasal",
+   "tags": [
+    "fin:an",
+    "fin:ang",
+    "fin:en",
+    "fin:eng",
+    "fin:in",
+    "fin:ing",
+    "fin:ian",
+    "fin:iang",
+    "fin:uan",
+    "fin:uang",
+    "fin:un"
+   ]
+  },
+  {
+   "t": "e đọc thành 'e', ian đọc thành 'ian'",
+   "b": "e pinyin ≈ 'ơ' (lưỡi lùi), không bao giờ là 'e' Việt (trừ trong ie, üe). Vần ian đọc 'iên'.",
+   "fix": "Nhớ hai mẹo: 喝 hē ≈ 'hơ', 天 tiān ≈ 'thiên'.",
+   "ex": [
+    {
+     "h": "喝",
+     "p": "he1",
+     "vi": "uống"
+    },
+    {
+     "h": "車",
+     "p": "che1",
+     "vi": "xe"
+    },
+    {
+     "h": "天",
+     "p": "tian1",
+     "vi": "trời"
+    },
+    {
+     "h": "見",
+     "p": "jian4",
+     "vi": "gặp"
+    }
+   ],
+   "id": "e",
+   "tags": [
+    "fin:e",
+    "fin:ian"
+   ]
+  },
+  {
+   "t": "Mang thanh tiếng Việt vào",
+   "b": "Dấu nặng và dấu ngã có tắc họng; tiếng Hoa không có. Thanh 4 phải rơi trơn một mạch, thanh 3 trầm xuống mềm.",
+   "fix": "Đọc thanh 4 như ra lệnh dứt khoát nhưng không 'cụt'. Nhìn đồ thị: đường phải liền, không gãy.",
+   "ex": [
+    {
+     "h": "是",
+     "p": "shi4",
+     "vi": "là"
+    },
+    {
+     "h": "去",
+     "p": "qu4",
+     "vi": "đi"
+    },
+    {
+     "h": "我",
+     "p": "wo3",
+     "vi": "tôi"
+    }
+   ],
+   "id": "vntone",
+   "tags": [
+    "tone:3",
+    "tone:4"
+   ]
+  },
+  {
+   "t": "r đọc thành 'd/gi' giọng Bắc",
+   "b": "Giọng Bắc đọc r, d, gi đều như 'z'. ㄖ là âm cong lưỡi, mềm, gần như âm lướt.",
+   "fix": "Đọc sh rồi cho dây thanh rung, mở rộng khe lưỡi: 日 rì, 人 rén.",
+   "ex": [
+    {
+     "h": "日",
+     "p": "ri4",
+     "vi": "ngày"
+    },
+    {
+     "h": "人",
+     "p": "ren2",
+     "vi": "người"
+    },
+    {
+     "h": "熱",
+     "p": "re4",
+     "vi": "nóng"
+    }
+   ],
+   "id": "r",
+   "tags": [
+    "init:r"
+   ]
+  },
+  {
+   "t": "Quên biến điệu",
+   "b": "Pinyin luôn ghi thanh gốc. Bạn phải tự đổi: 你好 ní hǎo, 不是 bú shì, 一個 yí ge, 一天 yì tiān.",
+   "fix": "Xem mục Biến điệu và đọc to các ví dụ cho tới khi thành phản xạ.",
+   "ex": [
+    {
+     "h": "你好",
+     "p": "ni3 hao3",
+     "vi": "xin chào"
+    },
+    {
+     "h": "不是",
+     "p": "bu4 shi4",
+     "vi": "không phải"
+    },
+    {
+     "h": "一個",
+     "p": "yi1 ge5",
+     "vi": "một cái"
+    }
+   ],
+   "id": "sandhi",
+   "tags": [
+    "sandhi"
+   ]
+  }
+ ]
+}

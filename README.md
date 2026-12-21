@@ -9,6 +9,31 @@ Một tuần học: **Ngày 1** mở bài (mẹo cho người Việt, lý thuy�
 
 Chấm điểm nói: bấm 🎤, đợi "Đang nghe", đọc, bấm ⏹ Xong; thấy được chữ máy đang nghe ra theo thời gian thực, im lặng thì máy tự nghe lại tới ~12 giây. Máy không nhận dạng được (trình duyệt không hỗ trợ, mất mạng) thì dùng **⏺ Ghi & tự chấm**. Tab Thêm có **Kiểm tra micro** (đo âm lượng, thử nhận dạng, cách khắc phục).
 
+## App Android gốc (thư mục `android/`)
+
+App viết bằng Kotlin và Jetpack Compose, dùng chung nội dung với bản web. Những điểm bản web không làm được:
+- **Ghi âm trực tiếp bằng micro của máy (AudioRecord 16 kHz).** Đường cao độ vẽ theo thời gian thực.
+- **Đường mẫu thật.** App đọc mẫu bằng giọng tiếng Hoa của máy, rồi đo cao độ của chính bản đọc đó. Đồ thị nhờ vậy so giọng bạn với giọng mẫu thật, không chỉ với hình thanh lý thuyết. Câu dài được so bằng thuật toán DTW và cho điểm giống mẫu.
+- **Nhận dạng giọng nói zh-TW không cần mạng** nếu máy có gói tiếng Hoa offline. App xem chữ máy nghe ra theo thời gian thực.
+- **Tab Phát âm** có đủ thanh điệu, thanh mẫu, vận mẫu, biến điệu và lỗi người Việt hay mắc. Mỗi âm có:
+  - hình mặt cắt khoang miệng, chỉ chỗ lưỡi chạm;
+  - hình môi nhìn thẳng có hoạt ảnh;
+  - mẹo thử bằng mẩu giấy;
+  - so sánh với tiếng Việt;
+  - phần luyện có đồ thị và chấm điểm.
+- **Thứ tự nét và tập viết bằng ngón tay**, chạy offline cho 946 chữ của khoá.
+- **Thông báo nhắc học hằng ngày** (WorkManager), rung phản hồi, chuỗi ngày, XP và mục tiêu ngày.
+- **Sao lưu và khôi phục tiến độ** ra file JSON.
+
+Build, cần JDK 17+ và Android SDK 37:
+```bash
+cd android
+./gradlew :app:assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:testDebugUnitTest    # kiểm thử pinyin, SRS, lộ trình, chấm thanh, DTW
+```
+Sửa nội dung bài học ở `app/data_*.js` rồi chạy `node tools/export_android.js` để cập nhật `android/app/src/main/assets/content/`.
+Nội dung tab Phát âm sinh từ `tools/gen_pronunciation.py`. Kiến trúc và hợp đồng giữa các module xem `android/ARCHITECTURE.md`.
+
 ## Chạy thử trên máy tính
 
 ```bash
